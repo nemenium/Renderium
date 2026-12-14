@@ -9,15 +9,11 @@
 #include "CommandEncoder.h"
 #include "DeviceState.h"
 #include "vulkan/VulkanCommandBuffer.h"
-#include "Texture.h"
+#include "TextureImpl.h"
+#include "../utils/Multimap.h"
+#include "PassImpl.h"
 
 namespace rhi {
-template<track::Usage Usage>
-struct Transformation {
-    resource::ResourceId id;
-    std::optional<Usage> beginUsage;
-    Usage endUsage;
-};
 
 enum class CommandUnitType {
     TextureTransformation,
@@ -26,16 +22,26 @@ enum class CommandUnitType {
     ComputePass
 };
 
-using CommandOffset = std::pair<CommandUnitType, uint32_t>; // A command that is stored in a heap
-struct CommandCollection {
-    std::vector<CommandOffset> commandUnits;
-    std::vector<std::byte> data;
+// Every command needs to have a static constexpr Type so it can be linked to its command type
 
-    template<typename T>
-    T* getObject(const uint32_t offset) {
-        if (offset >= data.size()) return nullptr;
-        return std::launder(reinterpret_cast<T*>(data.data() + offset));
-    }
+template<track::Use Use>
+struct Transformation {
+    static constexpr auto Type = std::is_same_v<Use, BufferUses> ?
+        CommandUnitType::BufferTransformation : CommandUnitType::TextureTransformation;
+    resource::ResourceId id;
+    Use beginUses;
+    Use endUses;
+};
+
+template<PassType PType, typename Api>
+struct PassCommand {
+    static constexpr auto Type = PType == PassType::Render ?
+        CommandUnitType::RenderPass : CommandUnitType::ComputePass;
+    std::shared_ptr<PassImpl<PType, Api>> pass;
+};
+
+struct CommandCollection {
+    utils::DataMultimap<CommandUnitType> commands;
 };
 
 template<typename Api>
@@ -55,15 +61,19 @@ private:
     CommandCollection generateCommandCollection();
     void generateRenderPassCommands(CommandCollection& collection, std::shared_ptr<IPassImpl> pass);
 
-    template<track::Usage Usage>
-    static void insertChanges(const track::ScopeTracker<Usage>& scope, CommandCollection& collection, CommandUnitType type);
-    template<typename Unit>
-    static Unit& insertCommand(CommandCollection& collection, CommandUnitType type);
+    // helper
+    template<typename Use>
+    void insertChanges(const track::ScopeTracker<Use>& tracker, CommandCollection& collection);
+    template<PassType Type>
+    void insertPass(std::shared_ptr<IPassImpl> pass, CommandCollection& collection);
 
     std::shared_ptr<DeviceState<Api>> deviceState;
-    std::unique_ptr<CommandBuffer> commandBuffer;
 
+    // its specific members
+    std::unique_ptr<CommandBuffer> commandBuffer;
     std::queue<std::shared_ptr<IPassImpl>> passes;
+
+    // prevent double finish
     bool hasFinished = false;
 
     friend class DeviceImpl<Api>;

@@ -6,7 +6,7 @@
 
 #include "API.h"
 #include "PipelineImpl.h"
-#include "Texture.h"
+#include "TextureImpl.h"
 
 namespace rhi {
 
@@ -22,50 +22,32 @@ void PassImpl<PassType::Render, Api>::begin(const renderium::RenderPassDescripto
 
         const resource::ResourceId id = resource.getId();
         if (textureScope.hasUsage(id)) continue; // already has attachment
-        textureScope.addUsage(id,
-            resource.getDeviceState().textureTracker.get(id), renderium::TextureUsages::RenderAttachment);
+
+        auto uses = resource.getDeviceState().textureTracker.get(id);
+        if (!uses.has_value()) continue; // Texture doesn't exist in the texture tracker
+
+        textureScope.addUsage(id,*uses, TextureUses::RenderTarget);
     }
 }
 
 template<typename Api>
 void PassImpl<PassType::Render, Api>::setPipeline(std::shared_ptr<renderium::detail::Resource> pipeline) {
-    if (hasEnded) return;
+    if (hasEnded || !pipeline || currentPipeline) return;
     auto device = weakDeviceState.lock();
     if (!device) return;
-
-    this->pipeline =
-        std::dynamic_pointer_cast<RenderPipelineResource<Api>>(std::move(pipeline));
-    if (&*device != &this->pipeline->getDeviceState()) return; // not the same device
-
-    auto& [id] = insertCommand<SetPipelineCommand>(CommandType::SetPipeline);
-    id = this->pipeline->getId();
+    currentPipeline = std::dynamic_pointer_cast<RenderPipelineResource<Api>>(pipeline);
 }
 
 template<typename Api>
 void PassImpl<PassType::Render, Api>::draw(const uint32_t vertexCount, const uint32_t instanceCount,
         const uint32_t firstVertex, const uint32_t firstInstance) {
     if (hasEnded) return;
-    auto& command = insertCommand<DrawCommand>(CommandType::Draw);
-    command.vertexCount = vertexCount;
-    command.instanceCount = instanceCount;
-    command.firstVertex = firstVertex;
-    command.firstInstance = firstInstance;
+    commandQueue.emplaceObject<DrawCommand>(vertexCount, instanceCount, firstVertex, firstInstance);
 }
 
 template<typename Api>
 void PassImpl<PassType::Render, Api>::end() {
     hasEnded = true;
-}
-
-template<typename Api>
-template<typename Command>
-Command & PassImpl<PassType::Render, Api>::insertCommand(CommandType type) {
-    const uint32_t offset = data.size();
-    data.resize(offset + sizeof(Command));
-
-    commands.push({type, offset});
-
-    return *new (&data[offset])Command{};
 }
 
 template class PassImpl<PassType::Render, VulkanApi>;

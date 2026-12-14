@@ -10,8 +10,8 @@
 #include "DeviceErrorState.h"
 #include "DeviceImpl.h"
 #include "ITexture.h"
-#include "Resource.h"
 #include "DeviceState.h"
+#include "../track/ResourceUses.h"
 
 namespace rhi {
 

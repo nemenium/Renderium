@@ -11,6 +11,7 @@
 #include "Surface.h"
 #include "Error.h"
 #include "../Error.h"
+#include "../TextureImpl.h"
 
 namespace rhi::vulkan {
 vk::SampleCountFlagBits VulkanConversion::mapSampleCount(const uint32_t sampleCount) {
@@ -123,6 +124,21 @@ renderium::TextureUsages VulkanConversion::toTextureUsages(const vk::ImageUsageF
     if (usages & vk::ImageUsageFlagBits::eTransferSrc) finalUsages |= renderium::TextureUsages::CopySrc;
     if (usages & vk::ImageUsageFlagBits::eTransientAttachment) finalUsages |= renderium::TextureUsages::TransientAttachment;
     return finalUsages;
+}
+
+vk::ImageLayout VulkanConversion::mapTextureUses(const TextureUses uses) {
+    switch (uses) {
+        case TextureUses::Undefined: return vk::ImageLayout::eUndefined;
+        case TextureUses::CopyDst: return vk::ImageLayout::eTransferDstOptimal;
+        case TextureUses::CopySrc: return vk::ImageLayout::eTransferSrcOptimal;
+        case TextureUses::ShaderRead: return vk::ImageLayout::eShaderReadOnlyOptimal;
+        case TextureUses::StorageReadWrite: return vk::ImageLayout::eGeneral;
+        case TextureUses::DepthStencilRead: return vk::ImageLayout::eDepthStencilReadOnlyOptimal;
+        case TextureUses::DepthStencilWrite: return vk::ImageLayout::eDepthStencilAttachmentOptimal;
+        case TextureUses::RenderTarget: return vk::ImageLayout::eAttachmentOptimal;
+        case TextureUses::Present: return vk::ImageLayout::ePresentSrcKHR;
+    }
+    return vk::ImageLayout::eUndefined; // compiler want, want
 }
 
 vk::ImageViewType VulkanConversion::mapTextureViewDimension(const renderium::TextureViewDimension dimension) {

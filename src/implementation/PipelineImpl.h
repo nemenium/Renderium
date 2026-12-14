@@ -7,10 +7,10 @@
 #include <optional>
 
 #include "DeviceImpl.h"
+#include "DeviceState.h"
 #include "IPipeline.h"
 #include "Pipeline.h"
 #include "Resource.h"
-#include "DeviceState.h"
 
 namespace rhi {
 class Process;

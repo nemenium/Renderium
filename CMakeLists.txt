@@ -2,6 +2,8 @@ cmake_minimum_required(VERSION 4.2)
 project(Renderium)
 
 set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 
@@ -108,6 +110,11 @@ add_library(Renderium SHARED
         src/implementation/CommandTranslation.h
         src/implementation/CommandBufferImpl.cpp
         src/implementation/AdapterImpl.cpp
+        src/utils/Data.h
+        src/utils/Multimap.h
+        src/track/DependencyTracker.cpp
+        src/track/DependencyTracker.h
+        src/resource/ResourceType.h
 )
 
 target_include_directories( Renderium PUBLIC

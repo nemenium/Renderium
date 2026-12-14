@@ -5,13 +5,14 @@
 #pragma once
 #include <queue>
 
-#include "DeviceState.h"
 #include "Pass.h"
 #include "PipelineImpl.h"
 #include "../track/ScopeTracker.h"
+#include "../utils/Data.h"
+#include "../utils/Multimap.h"
+#include "BufferImpl.h"
 
 namespace rhi {
-
 // commands
 
 enum class CommandType {
@@ -20,10 +21,12 @@ enum class CommandType {
 };
 
 struct SetPipelineCommand {
+    static constexpr auto Type = CommandType::SetPipeline;
     resource::ResourceId id;
 };
 
 struct DrawCommand {
+    static constexpr auto Type = CommandType::Draw;
     uint32_t vertexCount = 0;
     uint32_t instanceCount = 1;
     uint32_t firstVertex = 0;
@@ -34,6 +37,13 @@ enum class PassType {
     Render,
     Compute
 };
+
+template<typename Command>
+concept ValidCommand = requires
+{
+    {std::remove_cvref_t<Command>::Type} -> std::convertible_to<CommandType>;
+};
+
 
 // pass
 
@@ -64,18 +74,21 @@ public:
 private:
     explicit PassImpl(std::weak_ptr<DeviceState<Api>> weakDeviceState)
         : IPassImpl(PassType::Render), weakDeviceState(std::move(weakDeviceState)) {}
-    std::vector<std::byte> data;
 
-    std::shared_ptr<RenderPipelineResource<Api>> pipeline = nullptr;
-    track::ScopeTracker<renderium::TextureUsages> textureScope;
-    track::ScopeTracker<renderium::BufferUsages> bufferScope;
+    // commands get stored here
+    utils::QueueMultimap<CommandType> commandQueue;
 
-    template<typename Command>
-    Command& insertCommand(CommandType type);
+    // the pipeline of this pass
+    std::shared_ptr<RenderPipelineResource<Api>> currentPipeline = nullptr;
 
-    std::queue<std::pair<CommandType, uint32_t>> commands; // command type and offset in bytes inside data.
+    // used render attachments
+    std::vector<renderium::RenderPassColorAttachment> renderAttachments;
+
+    // Scopes of the buffer and texture
+    track::ScopeTracker<TextureUses> textureScope;
+    track::ScopeTracker<BufferUses> bufferScope;
+
     bool hasEnded = false;
-
     std::weak_ptr<DeviceState<Api>> weakDeviceState;
 
     friend class CommandEncoderImpl<Api>;

@@ -5,6 +5,7 @@
 #pragma once
 #include "DeviceErrorState.h"
 #include "../resource/ResourceManager.h"
+#include "../track/ResourceUses.h"
 #include "../track/UsageTracker.h"
 
 namespace rhi {
@@ -25,8 +26,8 @@ struct DeviceState {
     resource::ResourceManager<IBuffer> buffers;
     resource::ResourceManager<IRenderPipeline> renderPipelines;
 
-    track::UsageTracker<renderium::BufferUsages> bufferTracker;
-    track::UsageTracker<renderium::TextureUsages> textureTracker;
+    track::UsageTracker<TextureUses> textureTracker;
+    track::UsageTracker<BufferUses> bufferTracker;
 };
 
 }

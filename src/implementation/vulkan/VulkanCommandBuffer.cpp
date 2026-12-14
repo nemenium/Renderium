@@ -6,6 +6,7 @@
 
 #include "../Error.h"
 #include "VulkanDevice.h"
+#include "VulkanTexture.h"
 
 
 namespace rhi::vulkan {
@@ -90,20 +91,38 @@ std::optional<VulkanError> VulkanCommandBuffer::begin() {
     return std::nullopt;
 }
 
-std::optional<VulkanError> VulkanCommandBuffer::transfromTexture(
-    Transformation<renderium::TextureUsages> &transformation) {
-    vk::ImageMemoryBarrier2 barrier{
+std::optional<VulkanError> VulkanCommandBuffer::transformTexture(const VulkanTexture &texture,
+    const TextureUses beginUses, const TextureUses endUses) {
+    const vk::ImageMemoryBarrier2 barrier{
         .srcStageMask = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
         .srcAccessMask = {},
         .dstStageMask = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
         .dstAccessMask = vk::AccessFlagBits2::eColorAttachmentWrite,
-        .oldLayout = VulkanCo
-    }
+        .oldLayout = VulkanConversion::mapTextureUses(beginUses),
+        .newLayout = VulkanConversion::mapTextureUses(endUses),
+        .image = texture.image
+    };
+    const vk::DependencyInfo dependencyInfo{
+        .dependencyFlags = {},
+        .imageMemoryBarrierCount = 0,
+        .pImageMemoryBarriers = &barrier
+    };
+    commandBuffer->pipelineBarrier2(dependencyInfo);
+    return std::nullopt;
+}
+
+std::optional<VulkanError> VulkanCommandBuffer::transformBuffer(const VulkanBuffer &buffer, BufferUses beginUses,
+    BufferUses endUses) {
+    return std::nullopt;
 }
 
 std::optional<VulkanError> VulkanCommandBuffer::beginRenderPass() {
     if (beganPass) return std::nullopt;
-    if (commandBuffer->beginRender)
+    vk::RenderingInfo renderingInfo{
+        .colorAttachmentCount = 1,
+
+    };
+    commandBuffer->beginRendering();
 }
 
 std::optional<VulkanError> VulkanCommandBuffer::end() {

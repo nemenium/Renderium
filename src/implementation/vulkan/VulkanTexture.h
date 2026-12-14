@@ -78,6 +78,7 @@ private:
 
     friend class VulkanDevice;
     friend class VulkanSurface;
+    friend class VulkanCommandBuffer;
 };
 
 }

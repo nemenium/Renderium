@@ -5,6 +5,10 @@
 #pragma once
 #include <vulkan/vulkan.hpp>
 
+namespace rhi {
+enum class TextureUses;
+}
+
 namespace renderium {
 enum class TextureViewDimension;
 struct Error;
@@ -36,6 +40,7 @@ public:
     static renderium::PresentMode toPresentMode(vk::PresentModeKHR presentMode);
     static vk::ImageUsageFlags mapTextureUsages(renderium::TextureUsages textureUsages);
     static renderium::TextureUsages toTextureUsages(vk::ImageUsageFlags usages);
+    static vk::ImageLayout mapTextureUses(TextureUses uses);
     static vk::ImageViewType mapTextureViewDimension(renderium::TextureViewDimension dimension);
     static vk::VertexInputRate mapVertexStepMode(renderium::VertexStepMode stepMode);
     static vk::Format mapVertexFormat(renderium::VertexFormat vertexFormat);

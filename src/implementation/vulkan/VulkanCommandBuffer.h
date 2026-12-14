@@ -9,6 +9,8 @@
 #include "../CommandEncoderImpl.h"
 
 namespace rhi::vulkan {
+class VulkanBuffer;
+class VulkanTexture;
 class VulkanDevice;
 enum class VulkanError;
 
@@ -45,10 +47,13 @@ private:
 class VulkanCommandBuffer {
 public:
     std::optional<VulkanError> begin();
-    std::optional<VulkanError> transfromTexture(Transformation<renderium::TextureUsages>& transformation);
-    std::optional<VulkanError> beginRenderPass();
 
-    std::optional<VulkanError> endRenderPass();
+    std::optional<VulkanError> transformTexture(const VulkanTexture& texture, TextureUses beginUses, TextureUses endUses);
+    std::optional<VulkanError> transformBuffer(const VulkanBuffer& buffer, BufferUses beginUses, BufferUses endUses);
+    std::optional<VulkanError> beginRenderPass(renderium::Color clearColor, renderium::Extent2D dimensions, );
+
+
+    std::optional<VulkanError> endRenderPass(renderium::Extent3D);
     std::optional<VulkanError> end();
 
     ~VulkanCommandBuffer();

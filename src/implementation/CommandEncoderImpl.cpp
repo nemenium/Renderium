@@ -33,9 +33,6 @@ std::unique_ptr<renderium::CommandBuffer::Impl> CommandEncoderImpl<Api>::finish(
 template<typename Api>
 CommandCollection CommandEncoderImpl<Api>::generateCommandCollection() {
     CommandCollection collection;
-    collection.commandUnits.reserve(3 * passes.size()); // average amount of transformations is 2 -> 2 + 1
-    // Average size of the data buffer
-    collection.data.reserve((sizeof(void *) + sizeof(Transformation<renderium::TextureUsages>) * 2) * passes.size());
 
     while (!passes.empty()) {
         std::shared_ptr<IPassImpl> pass = std::move(passes.front());
@@ -51,36 +48,26 @@ CommandCollection CommandEncoderImpl<Api>::generateCommandCollection() {
 template<typename Api>
 void CommandEncoderImpl<Api>::generateRenderPassCommands(CommandCollection &collection, std::shared_ptr<IPassImpl> pass) {
     const auto& renderPass = static_cast<const PassImpl<PassType::Render, Api>&>(*pass);
-    insertChanges(renderPass.bufferScope, collection, CommandUnitType::BufferTransformation);
-    insertChanges(renderPass.textureScope, collection, CommandUnitType::TextureTransformation);
-    auto& command = insertCommand<std::shared_ptr<IPassImpl>>
-        (collection, CommandUnitType::RenderPass);
-    command = std::move(pass);
+    insertChanges<BufferUses>(renderPass.bufferScope, collection);
+    insertChanges<TextureUses>(renderPass.textureScope, collection);
+    insertPass<PassType::Render>(std::move(pass), collection);
 }
 
 template<typename Api>
-template<track::Usage Usage>
-void CommandEncoderImpl<Api>::insertChanges(const track::ScopeTracker<Usage>& scope, CommandCollection &collection, const CommandUnitType type) {
-    for (const auto& change : scope.getChanges()) {
-        if (!change.second.begin.has_value() && change.second.begin == change.second.end) continue;
-        auto&[id, beginUsage, endUsage] =
-            insertCommand<Transformation<Usage>>(collection, type);
-        id = change.first;
-        beginUsage.value() = change.second.begin.value();
-        endUsage = change.second.end;
+template<typename Use>
+void CommandEncoderImpl<Api>::insertChanges(const track::ScopeTracker<Use> &tracker, CommandCollection &collection) {
+    for (const auto& change : tracker.getChanges()) {
+        if (change.second.begin == change.second.end) continue; // no changes were made
+        collection.commands.emplaceObject<Transformation<Use>>(change.first, change.second.begin, change.second.end);
     }
 }
 
 template<typename Api>
-template<typename Unit>
-Unit& CommandEncoderImpl<Api>::insertCommand(CommandCollection& collection, const CommandUnitType type) {
-    const uint32_t size = collection.data.size();
-    collection.data.resize(size + sizeof(Unit) + sizeof(CommandUnitType));
-    std::memcpy(&collection.data[size], &type, sizeof(CommandUnitType));
-
-    collection.commandUnits.emplace_back(type, size);
-
-    return * new(&collection.data[size + sizeof(CommandUnitType)])Unit{};
+template<PassType Type>
+void CommandEncoderImpl<Api>::insertPass(std::shared_ptr<IPassImpl> pass, CommandCollection &collection) {
+    if (!pass) return;
+    collection.commands.emplaceObject<PassCommand<Type, Api>>(
+        std::dynamic_pointer_cast<PassImpl<Type, Api>>(std::move(pass)));
 }
 
 template class CommandEncoderImpl<VulkanApi>;

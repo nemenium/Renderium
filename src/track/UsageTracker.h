@@ -12,7 +12,7 @@
 
 namespace track {
 
-template<Usage T>
+template<Use T>
 class UsageTracker {
 public:
     explicit UsageTracker(uint32_t reservedSize = 1024);
@@ -23,7 +23,7 @@ public:
 private:
     std::mutex lock;
 
-    std::unordered_map<resource::ResourceId, std::optional<T>> usages; // At creation, the resource does not have a usage.
+    std::unordered_map<resource::ResourceId, T> usages;
 };
 
 }

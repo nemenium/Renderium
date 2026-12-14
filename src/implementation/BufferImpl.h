@@ -7,13 +7,15 @@
 #include <optional>
 
 #include "Buffer.h"
-#include "DeviceImpl.h"
+#include "DeviceState.h"
 #include "IBuffer.h"
 #include "Resource.h"
-#include "DeviceState.h"
+#include "../track/ResourceUses.h"
 
 namespace rhi {
 class Process;
+template<typename Api>
+class DeviceImpl;
 
 template<typename Api>
 class BufferResource final : public renderium::detail::Resource {

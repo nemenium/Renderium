@@ -7,7 +7,6 @@
 #include <optional>
 
 #include "CommandBufferImpl.h"
-#include "DeviceState.h"
 #include "Result.h"
 
 namespace renderium {
@@ -35,12 +34,13 @@ private:
     // translation commands
     static void begin(CommandBuffer& commandBuffer, Process& process);
 
-    static void transformTexture(CommandBuffer& commandBuffer,
-        Transformation<renderium::TextureUsages>& transformation, Process& process);
+    static void transformTexture(CommandBufferImpl<Api>& commandBuffer,
+        Transformation<TextureUses>& transformation, Process& process);
+
+    static void beginRenderPass(CommandBufferImpl<Api>&, Process& process);
+
     static void translateRenderPass(CommandBuffer& commandBuffer,
         std::shared_ptr<IPassImpl>& pass, Process& process);
-
-    static void beginRenderPass(Api::CommandBuffer& commandBuffer, Process& process);
     static void draw(uint32_t vertexCount, uint32_t instanceCount, uint32_t firstVertex, uint32_t firstInstance,
         CommandBuffer& commandBuffer, Process& process);
     static void endRenderPass(CommandBuffer& commandBuffer, Process& process);

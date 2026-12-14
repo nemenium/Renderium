@@ -8,11 +8,8 @@
 #include "BufferImpl.h"
 #include "CommandEncoder.h"
 #include "DeviceErrorState.h"
-#include "IBuffer.h"
 #include "PipelineImpl.h"
 #include "ShaderCompilerImpl.h"
-#include "TextureImpl.h"
-#include "DeviceState.h"
 
 namespace renderium {
 struct DeviceDescriptor;

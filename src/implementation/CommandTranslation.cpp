@@ -21,7 +21,7 @@ void CommandTranslation<Api>::translateCommands(CommandBufferImpl<Api> &commandB
             // transformations
             case CommandUnitType::TextureTransformation: {
                 auto& transformation =
-                    dataToObject<Transformation<renderium::TextureUsages>>(data, command.second);
+                    dataToObject<Transformation<TextureUses>>(data, command.second);
                 translateTexture(*commandBuffer.commandBuffer, transformation);
                 break;
             }
@@ -54,14 +54,37 @@ void CommandTranslation<Api>::begin(CommandBuffer &commandBuffer, Process &proce
 }
 
 template<typename Api>
-void CommandTranslation<Api>::transformTexture(CommandBuffer &commandBuffer,
-    Transformation<renderium::TextureUsages> &transformation, Process &process) {
+void CommandTranslation<Api>::transformTexture(CommandBufferImpl<Api>& commandBuffer,
+    Transformation<TextureUses> &transformation, Process &process) {
+    auto* texture = commandBuffer.deviceState->textures.get(transformation.id);
+    if (!texture) {
+        process.report({
+            renderium::ErrorFilter::Validation,
+            "An unexpected error occurred while translating your commands to the native graphics api."
+        });
+        return;
+    }
+    auto result = commandBuffer.commandBuffer->transformTexture(
+        static_cast<TextureImpl<Api>>(*texture).texture, transformation.beginUses, transformation.endUses);
+    if (result.hasValue()) {
+        process.report(Api::toError(*result));
+    }
+}
+
+template<typename Api>
+void CommandTranslation<Api>::beginRenderPass(CommandBufferImpl<Api> &, Process &process) {
 
 }
 
 template<typename Api>
+void CommandTranslation<Api>::translateRenderPass(CommandBuffer& commandBuffer, std::shared_ptr<IPassImpl> &pass,
+    Process &process) {
+    auto& renderPass = static_cast<PassImpl<PassType::Render, Api>&>(*pass);
+}
+
+template<typename Api>
 void CommandTranslation<Api>::translateRenderPass(CommandBufferImpl<Api> &commandBuffer,
-    std::shared_ptr<IPassImpl>& pass) {
+        std::shared_ptr<IPassImpl>& pass) {
     auto& renderPass = static_cast<PassImpl<PassType::Render, Api>>(*pass);
     auto& nativeCB = commandBuffer.getNativeCommandBuffer();
     auto& deviceState = *commandBuffer.deviceState;
@@ -82,7 +105,7 @@ void CommandTranslation<Api>::translateRenderPass(CommandBufferImpl<Api> &comman
                 auto* pipeline = static_cast<RenderPipelineImpl<Api>*>(deviceState.renderPipelines.get(pipelineCommand.id));
                 if (!pipeline) break;
 
-                nativeCB.setPipeline(pipeline->pipeline);
+                nativeCB.setPipeline(pipeline->currentPipeline);
                 break;
 
             }

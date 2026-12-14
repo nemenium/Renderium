@@ -5,6 +5,7 @@
 #pragma once
 
 #include "CommandBufferImpl.h"
+#include "../track/DependencyTracker.h"
 #include "DeviceState.h"
 #include "DeviceImpl.h"
 #include "Queue.h"
@@ -23,13 +24,9 @@ public:
     static QueueResult create(std::shared_ptr<DeviceState<Api>> deviceState);
 
     void submit(const std::vector<std::reference_wrapper<const renderium::CommandBuffer>>& commandBuffers) override;
-    void trackBuffers(const std::vector<resource::ResourceId>& ids);
-    void trackTextures(const std::vector<resource::ResourceId>& ids);
-    void trackRenderPipelines(const std::vector<resource::ResourceId>& ids);
-    void addRenderPipelineDependencies(const CommandBufferImpl<Api>& commandBuffer);
 private:
     explicit QueueImpl(Queue queue, std::shared_ptr<DeviceState<Api>> deviceState)
-        : queue(std::move(queue)), deviceState(std::move(deviceState)) {}
+        : queue(std::move(queue)), deviceState(std::move(deviceState)), dependencyTracker(this->deviceState) {}
     Queue queue;
     std::shared_ptr<DeviceState<Api>> deviceState;
 
@@ -38,9 +35,7 @@ private:
     uint32_t devicePoll();
     synchronization::TimelineCounter completedTimeline;
 
-    resource::ResourceTracker bufferTracker;
-    resource::ResourceTracker textureTracker;
-    resource::ResourceTracker renderPipelineTracker;
+    DependencyTracker<Api> dependencyTracker;
 
     std::queue<CommandBufferImpl<Api>> commands;
     friend class DeviceImpl<Api>;

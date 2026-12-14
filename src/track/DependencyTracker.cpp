@@ -1,0 +1,41 @@
+//
+// Created by Nemesis Verstraete on 14/12/2026.
+//
+
+#include "DependencyTracker.h"
+#include "../utils/Data.h"
+
+namespace rhi {
+
+template<typename Api>
+void DependencyTracker<Api>::addDependenciesFromCommandCollection(const CommandCollection &collection,
+        const std::uint32_t currentTimelineIndex) {
+    for (const auto&[type, index] : collection.commands.entries) {
+        switch (type) {
+            case CommandUnitType::RenderPass: {
+                auto* pass = collection.commands.data.
+                    getObject<std::shared_ptr<PassImpl<PassType::Render, Api>>>(index);
+                addRenderPipelineDependency(pass->get()->currentPipeline->id, currentTimelineIndex);
+                break;
+            }
+            default: break;
+        }
+    }
+}
+
+template<typename Api>
+void DependencyTracker<Api>::addRenderPipelineDependency(
+        const resource::ResourceId id, const std::uint32_t currentTimelineIndex) {
+    renderPipelineTracker.addDependency(id, currentTimelineIndex);
+}
+
+template<typename Api>
+void DependencyTracker<Api>::updateDependencies(std::uint32_t currentTimelineIndex) {
+    auto deviceState = weakDeviceState.lock();
+    if (!deviceState) return;
+    bufferTracker.removeDependencies(deviceState->buffers, currentTimelineIndex);
+    textureTracker.removeDependencies(deviceState->textures, currentTimelineIndex);
+    renderPipelineTracker.removeDependencies(deviceState->renderPipelines, currentTimelineIndex);
+}
+
+}
