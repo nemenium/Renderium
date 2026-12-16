@@ -14,6 +14,8 @@
 
 namespace rhi {
 class Process;
+template<typename Api>
+class DependencyTracker;
 
 const renderium::shader::ShaderEntryPoint* findEntryPoint(
     const std::vector<renderium::shader::ShaderEntryPoint>& entryPoints, const std::string& functionName);
@@ -39,6 +41,9 @@ public:
 private:
     resource::ResourceId id;
     std::shared_ptr<DeviceState<Api>> deviceState;
+
+    friend class DependencyTracker<Api>;
+    friend class CommandTranslation<Api>;
 };
 
 void validateRenderPipelineDescriptor(Process& process, const renderium::RenderPipelineDescriptor &descriptor);
@@ -54,6 +59,7 @@ private:
     Pipeline pipeline;
 
     friend class DeviceImpl<Api>;
+    friend class CommandTranslation<Api>;
 };
 
 // compute pipeline

@@ -4,6 +4,8 @@
 
 #include "QueueImpl.h"
 
+#include <ostream>
+
 #include "API.h"
 #include "CommandTranslation.h"
 #include "PassImpl.h"
@@ -26,10 +28,24 @@ void QueueImpl<Api>::submit(const std::vector<std::reference_wrapper<const rende
     completedTimeline.set(devicePoll());
     incrementTimeline();
 
+    std::println("Updated timer for synchronization!");
+
     auto currentTimelineIndex = submitTimeline.get();
     for (const auto& userCommandBuffer : commandBuffers) {
         auto& commandBuffer = static_cast<CommandBufferImpl<Api>&>(*userCommandBuffer.get().impl);
+        std::println("Starting command buffer loop!");
         dependencyTracker.addDependenciesFromCommandCollection(commandBuffer.collection, currentTimelineIndex);
+        std::println("Inserted pipeline dependencies!");
+
+        CommandTranslation<Api>::translateCommands(commandBuffer);
+
+        std::println("Translation completed!");
+
+        std::vector<typename Api::Surface*> usedSurfaces =
+            CommandTranslation<Api>::surfacesFromCommandCollection(commandBuffer.collection, *deviceState);
+        std::println("Got used surfaces!");
+
+        queue.submit(*commandBuffer.commandBuffer, usedSurfaces);
     }
 }
 

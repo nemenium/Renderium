@@ -7,6 +7,9 @@
 #include "API.h"
 #include "PassImpl.h"
 #include "CommandBufferImpl.h"
+#include "vulkan/VulkanCommandBuffer.h"
+#include "../utils/Multimap.h"
+#include "vulkan/VulkanCommandBuffer.h"
 
 namespace rhi {
 
@@ -14,7 +17,9 @@ template<typename Api>
 std::shared_ptr<IPassImpl> CommandEncoderImpl<Api>::beginRenderPass(
     const renderium::RenderPassDescriptor &descriptor) {
     if (hasFinished) return nullptr;
-    passes.emplace(std::shared_ptr<IPassImpl>(new PassImpl<PassType::Render, Api>(deviceState)));
+    auto pass = PassImpl<PassType::Render, Api>(deviceState);
+    pass.begin(descriptor);
+    passes.emplace(std::make_shared<PassImpl<PassType::Render, Api>>(std::move(pass)));
     return passes.back();
 }
 
@@ -67,7 +72,8 @@ template<PassType Type>
 void CommandEncoderImpl<Api>::insertPass(std::shared_ptr<IPassImpl> pass, CommandCollection &collection) {
     if (!pass) return;
     collection.commands.emplaceObject<PassCommand<Type, Api>>(
-        std::dynamic_pointer_cast<PassImpl<Type, Api>>(std::move(pass)));
+        static_cast<PassImpl<Type, Api>*>(&*pass));
+    collection.passes.emplace_back(std::move(pass));
 }
 
 template class CommandEncoderImpl<VulkanApi>;

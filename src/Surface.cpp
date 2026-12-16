@@ -27,8 +27,8 @@ void Surface::configure(const SurfaceConfiguration &configuration) const {
 }
 
 SurfaceTexture Surface::getCurrentTexture() const {
-    if (!impl) return {Texture(nullptr, {})};
-    return {Texture(impl->getCurrentTexture(), impl->currentTextureState)};
+    if (!impl) return {Texture(nullptr)};
+    return {Texture(impl->getCurrentTexture())};
 }
 
 SurfaceConfiguration Surface::getConfiguration() const {

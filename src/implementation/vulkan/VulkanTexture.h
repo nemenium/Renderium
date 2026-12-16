@@ -26,6 +26,7 @@ private:
 
     friend class VulkanTexture;
     friend class VulkanSurface;
+    friend class VulkanConversion;
 };
 
 class VulkanTexture {

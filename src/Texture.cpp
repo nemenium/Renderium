@@ -13,18 +13,12 @@ TextureView Texture::createView(const TextureViewDescriptor &descriptor) const {
 
     TextureViewDescriptor desc = descriptor;
     if (descriptor.format == TextureFormat::None) {
-        desc.format = format;
+        desc.format = resource->format;
     }
     if (descriptor.usage == TextureUsages::None ) {
-        desc.usage = usage;
+        desc.usage = resource->usage;
     }
     return TextureView(resource->createView(desc), resource);
 }
-
-Texture::Texture(std::shared_ptr<detail::TextureResource> resource, const TextureDescriptor &descriptor)
-    : width(descriptor.size.width), height(descriptor.size.height),
-    depthOrArrayLayers(descriptor.size.depthOrArrayLayers), mipLevelCount(descriptor.mipLevelCount),
-    sampleCount(descriptor.sampleCount), dimension(descriptor.dimension), format(descriptor.format),
-    usage(descriptor.usage), resource(std::move(resource)) {}
 
 }

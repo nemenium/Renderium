@@ -34,7 +34,7 @@ Buffer Device::createBuffer(const BufferDescriptor &descriptor) const {
 }
 
 Texture Device::createTexture(const TextureDescriptor &descriptor) const {
-    return Texture(impl->createTexture(descriptor), descriptor);
+    return Texture(impl->createTexture(descriptor));
 }
 
 Queue Device::queue() const {

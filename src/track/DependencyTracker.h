@@ -3,12 +3,12 @@
 //
 
 #pragma once
-#include "../implementation/CommandEncoderImpl.h"
 #include "../implementation/DeviceState.h"
 #include "../resource/ResourceTracker.h"
 
 
 namespace rhi {
+struct CommandCollection;
 
 template<typename Api>
 class DependencyTracker {

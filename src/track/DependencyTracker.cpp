@@ -3,7 +3,10 @@
 //
 
 #include "DependencyTracker.h"
+
+#include "../implementation/API.h"
 #include "../utils/Data.h"
+#include "../implementation/CommandEncoderImpl.h"
 
 namespace rhi {
 
@@ -13,9 +16,13 @@ void DependencyTracker<Api>::addDependenciesFromCommandCollection(const CommandC
     for (const auto&[type, index] : collection.commands.entries) {
         switch (type) {
             case CommandUnitType::RenderPass: {
-                auto* pass = collection.commands.data.
-                    getObject<std::shared_ptr<PassImpl<PassType::Render, Api>>>(index);
-                addRenderPipelineDependency(pass->get()->currentPipeline->id, currentTimelineIndex);
+                const auto* pass = collection.commands.data.
+                    getObject<const PassCommand<PassType::Render, Api>>(index);
+                if (!pass) {
+                    std::printf("NOO");
+                    break;
+                }
+                addRenderPipelineDependency(pass->pass->currentPipeline->id, currentTimelineIndex);
                 break;
             }
             default: break;
@@ -37,5 +44,7 @@ void DependencyTracker<Api>::updateDependencies(std::uint32_t currentTimelineInd
     textureTracker.removeDependencies(deviceState->textures, currentTimelineIndex);
     renderPipelineTracker.removeDependencies(deviceState->renderPipelines, currentTimelineIndex);
 }
+
+template class DependencyTracker<VulkanApi>;
 
 }

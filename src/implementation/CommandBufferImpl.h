@@ -29,6 +29,7 @@ private:
     CommandCollection collection;
     friend class CommandEncoderImpl<Api>;
     friend class QueueImpl<Api>;
+    friend class CommandTranslation<Api>;
 };
 
 }

@@ -12,7 +12,7 @@ namespace renderium {
 
 void Queue::submit(const std::vector<std::reference_wrapper<const CommandBuffer>>& commandBuffers) const {
     for (const auto& commandBuffer : commandBuffers) {
-        if (!commandBuffer.get().impl) return;
+        if (!commandBuffer.get().impl) return; // bad command buffer
     }
     impl->submit(commandBuffers);
 }

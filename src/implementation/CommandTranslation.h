@@ -7,7 +7,6 @@
 #include <optional>
 
 #include "CommandBufferImpl.h"
-#include "Result.h"
 
 namespace renderium {
 enum class RequestError;
@@ -16,39 +15,42 @@ enum class RequestError;
 namespace rhi {
 
 template<typename Api>
-struct ColorAttachmentImpl {
-    const Api::Texture& texture;
-    renderium::Color clearValue;
+struct RenderAttachment {
+    Api::TextureView& view;
+    TextureUses currentUse;
     renderium::LoadOp loadOp;
-    renderium::StoreOp storeOp;
-    ColorAttachmentImpl(const Api::Texture& texture, const renderium::Color &clearValue, const renderium::LoadOp loadOp,
-        const renderium::StoreOp storeOp) : texture(texture), clearValue(clearValue), loadOp(loadOp), storeOp(storeOp) {}
+    renderium::StoreOp storOp;
+    renderium::Color clearValue;
+    renderium::Extent3D size;
 };
 
 template<typename Api>
 class CommandTranslation {
 public:
     static void translateCommands(CommandBufferImpl<Api>& commandBuffer);
+
+    static std::vector<typename Api::Surface*> surfacesFromCommandCollection(const CommandCollection& collection, DeviceState<Api>& deviceState);
 private:
+    static inline const renderium::Error TranslationError = {
+        renderium::ErrorFilter::Validation,
+        "An unexpected error occurred while translating your commands to the native graphics api."
+    };
+
     using CommandBuffer = Api::CommandBuffer;
     // translation commands
     static void begin(CommandBuffer& commandBuffer, Process& process);
 
     static void transformTexture(CommandBufferImpl<Api>& commandBuffer,
-        Transformation<TextureUses>& transformation, Process& process);
+        const Transformation<TextureUses>& transformation, Process& process);
 
-    static void beginRenderPass(CommandBufferImpl<Api>&, Process& process);
+    static void beginRenderPass(CommandBuffer& commandBuffer, const PassImpl<PassType::Render, Api>& pass, Process& process);
 
-    static void translateRenderPass(CommandBuffer& commandBuffer,
-        std::shared_ptr<IPassImpl>& pass, Process& process);
-    static void draw(uint32_t vertexCount, uint32_t instanceCount, uint32_t firstVertex, uint32_t firstInstance,
-        CommandBuffer& commandBuffer, Process& process);
+    static void translateRenderPass(CommandBufferImpl<Api>& commandBuffer,
+        const PassImpl<PassType::Render, Api>& pass, Process& process);
+
     static void endRenderPass(CommandBuffer& commandBuffer, Process& process);
 
     static void end(CommandBuffer& commandBuffer, Process& process);
-
-    Process process; // process by which calls, that could return errors, into the lower layer get captured
-    const CommandBufferImpl<Api>& commandBuffer;
 };
 
 

@@ -9,12 +9,17 @@
 #include "../Error.h"
 
 namespace rhi::vulkan {
+class VulkanSurface;
+class VulkanCommandBuffer;
 class VulkanDevice;
 
 class VulkanQueue {
 public:
     using QueueResult = renderium::Result<VulkanQueue, VulkanError>;
     static QueueResult create(const VulkanDevice& device);
+
+    std::optional<VulkanError> submit(const VulkanCommandBuffer& commandBuffer,
+        const std::vector<VulkanSurface*>& surfaces) const;
 
     [[nodiscard]] const vk::raii::Queue& getQueue() const  { return queue; }
 private:

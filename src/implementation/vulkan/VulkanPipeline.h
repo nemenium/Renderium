@@ -25,6 +25,12 @@ struct VertexState;
 struct RenderPipelineDescriptor;
 }
 
+namespace rhi {
+struct VulkanApi;
+template<typename Api>
+class CommandTranslation;
+}
+
 namespace rhi::vulkan {
 class VulkanDevice;
 
@@ -68,6 +74,9 @@ public:
     static PipelineResult create(const VulkanDevice& device, const renderium::RenderPipelineDescriptor& descriptor);
 private:
     vk::raii::Pipeline pipeline = nullptr;
+
+    friend class VulkanCommandBuffer;
+    friend class CommandTranslation<VulkanApi>;
 };
 
 class VulkanComputePipeline {

@@ -44,7 +44,7 @@ public:
     [[nodiscard]] renderium::SurfaceCapabilities getCapabilities(const VulkanDevice& vulkanDevice) const;
 
     using TextureResult = renderium::Result<VulkanTexture, VulkanError>;
-    [[nodiscard]] TextureResult getCurrentTexture() const;
+    [[nodiscard]] TextureResult getCurrentTexture();
 private:
     [[nodiscard]] std::shared_ptr<vk::raii::Semaphore> createSemaphore() const; // return nullptr == fail
     [[nodiscard]] std::optional<vk::raii::Fence> createFence() const;
@@ -72,6 +72,7 @@ private:
     std::shared_ptr<VulkanDevice> device;
 
     friend class VulkanDevice;
+    friend class VulkanQueue;
 };
 
 }

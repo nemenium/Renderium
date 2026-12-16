@@ -14,7 +14,6 @@
 #include "../API.h"
 #include "../Error.h"
 #include "../../memory/TLSF.h"
-#include "../../utils/Hashes.h"
 #include "VulkanCommandBuffer.h"
 
 namespace rhi {

@@ -4,6 +4,7 @@
 
 #pragma once
 #include <type_traits>
+#include <queue>
 
 #include "Data.h"
 
@@ -32,13 +33,19 @@ struct Multimap {
         auto offset = alignUp(alignof(T), index);
 
         auto* ptr = data.emplaceObject<T>(offset, std::forward<Args>(args)...);
-        entries.emplace(T::Type, index);
+
         if constexpr (requires { entries.emplace_back(T::Type, offset); }) {
             entries.emplace_back(T::Type, offset);
         } else {
             entries.emplace(T::Type, offset);
         }
         return ptr;
+    }
+
+    template<typename T>
+    const T* getObject(const uint32_t index) const {
+        if (index >= entries.size()) return nullptr;
+        return data.getObject<T>(entries[index].second);
     }
 private:
     static uint32_t alignUp(const size_t alignment, const uint32_t offset) {

@@ -5,6 +5,7 @@
 #include "CommandBufferImpl.h"
 
 #include "API.h"
+#include "vulkan/VulkanCommandBuffer.h"
 
 namespace rhi {
 

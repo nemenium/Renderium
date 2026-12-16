@@ -16,13 +16,7 @@ namespace rhi {
 // commands
 
 enum class CommandType {
-    SetPipeline,
     Draw
-};
-
-struct SetPipelineCommand {
-    static constexpr auto Type = CommandType::SetPipeline;
-    resource::ResourceId id;
 };
 
 struct DrawCommand {
@@ -76,7 +70,7 @@ private:
         : IPassImpl(PassType::Render), weakDeviceState(std::move(weakDeviceState)) {}
 
     // commands get stored here
-    utils::QueueMultimap<CommandType> commandQueue;
+    utils::DataMultimap<CommandType> commandQueue;
 
     // the pipeline of this pass
     std::shared_ptr<RenderPipelineResource<Api>> currentPipeline = nullptr;
@@ -93,6 +87,8 @@ private:
 
     friend class CommandEncoderImpl<Api>;
     friend class QueueImpl<Api>;
+    friend class CommandTranslation<Api>;
+    friend class DependencyTracker<Api>;
 };
 
 }

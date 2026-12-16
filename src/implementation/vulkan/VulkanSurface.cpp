@@ -66,9 +66,9 @@ renderium::SurfaceCapabilities VulkanSurface::getCapabilities(const VulkanDevice
     return {usages, std::move(formats), std::move(presentModes)};
 }
 
-VulkanSurface::TextureResult VulkanSurface::getCurrentTexture() const {
+VulkanSurface::TextureResult VulkanSurface::getCurrentTexture() {
     auto [imageResult, imgIndx] =
-        swapChain.acquireNextImage(UINT64_MAX, nullptr, nullptr);
+        swapChain.acquireNextImage(UINT64_MAX, *presentCompleteSemaphores[frameIndex], nullptr);
 
     if (imageResult == vk::Result::eErrorOutOfDateKHR) {
         return TextureResult::err(VulkanError::SwapChainOutOfDate);
@@ -77,7 +77,9 @@ VulkanSurface::TextureResult VulkanSurface::getCurrentTexture() const {
         return TextureResult::err(VulkanError::UnhandledException);
     }
 
-    return TextureResult::ok(VulkanTexture(device, images[imgIndx],
+    imageIndex = imgIndx;
+
+    return TextureResult::ok(VulkanTexture(device, images[imageIndex],
         std::make_unique<SynchronizationContext>(getCurrentSynchronization())));
 }
 

@@ -83,10 +83,19 @@ bool SurfaceImpl<Api>::configure(const renderium::SurfaceConfiguration &configur
 template<typename Api>
 std::shared_ptr<renderium::detail::TextureResource> SurfaceImpl<Api>::getCurrentTexture() {
     if (!deviceState) return nullptr; // no device state == not configured
+    renderium::TextureDescriptor surfaceDescription = {
+        .size = {.width = currentConfiguration.width, .height = currentConfiguration.height, .depthOrArrayLayers = 1},
+        .mipLevelCount = 1,
+        .sampleCount = 1,
+        .dimension = renderium::TextureDimension::D2,
+        .format = currentConfiguration.format,
+        .usage = currentConfiguration.usage,
+        .viewFormats = { currentConfiguration.format }
+    };
     if (!dirty) {
         if (deviceState->textures.get(currentTextureId)) { // if it has the texture, use it
             return std::shared_ptr<renderium::detail::TextureResource>(
-                new TextureResource<Api>(deviceState, currentTextureId));
+                new TextureResource<Api>(deviceState, currentTextureId, surfaceDescription));
         }
     }
 
@@ -103,7 +112,7 @@ std::shared_ptr<renderium::detail::TextureResource> SurfaceImpl<Api>::getCurrent
         new TextureImpl<Api>(std::move(result.unwrap()), deviceState)));
 
     return std::shared_ptr<renderium::detail::TextureResource>(
-        new TextureResource<Api>(deviceState, currentTextureId));
+        new TextureResource<Api>(deviceState, currentTextureId, surfaceDescription));
 }
 
 template<typename Api>

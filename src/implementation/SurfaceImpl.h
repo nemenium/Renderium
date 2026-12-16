@@ -59,6 +59,7 @@ private:
 
     friend class DeviceImpl<Api>;
     friend class InstanceImpl<Api>;
+    friend class CommandTranslation<Api>;
 };
 
 }

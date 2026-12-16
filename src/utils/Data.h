@@ -3,7 +3,6 @@
 //
 
 #pragma once
-#include <memory>
 #include <type_traits>
 #include <vector>
 #include <new>
@@ -25,14 +24,14 @@ struct Data {
     }
 
     template<typename T>
-    T* getObject(const uint32_t offset) {
+    T* getObject(const uint32_t offset) const {
         static_assert(std::is_implicit_lifetime_v<T>, "Renderium internal error: T must be an implicit-lifetime type!");
 
         if (offset > data.size() || data.size() - offset < sizeof(T)) return nullptr; // offset too large
 
-        void* ptr = data.data() + offset;
+        const void* ptr = data.data() + offset;
         if (reinterpret_cast<std::uintptr_t>(ptr) % alignof(T) != 0) return nullptr;
-        return std::launder(static_cast<T*>(ptr));
+        return std::launder(static_cast<const T*>(ptr));
     }
 };
 

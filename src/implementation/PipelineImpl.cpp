@@ -3,7 +3,10 @@
 //
 
 #include "PipelineImpl.h"
+
+#include "API.h"
 #include "DeviceErrorState.h"
+#include "vulkan/VulkanPipeline.h"
 
 namespace rhi {
 
@@ -56,5 +59,7 @@ void validateRenderPipelineDescriptor(Process& process, const renderium::RenderP
         });
     }
 }
+
+template class RenderPipelineImpl<VulkanApi>;
 
 }

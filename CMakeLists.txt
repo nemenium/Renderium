@@ -63,7 +63,6 @@ add_library(Renderium SHARED
         src/implementation/BufferImpl.h
         src/implementation/vulkan/VulkanBuffer.cpp
         src/implementation/vulkan/VulkanBuffer.h
-        src/utils/Hashes.h
         src/implementation/DeviceImpl.cpp
         src/implementation/DeviceErrorState.h
         src/implementation/DeviceErrorState.cpp

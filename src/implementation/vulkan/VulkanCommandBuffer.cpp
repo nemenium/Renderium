@@ -6,6 +6,7 @@
 
 #include "../Error.h"
 #include "VulkanDevice.h"
+#include "VulkanPipeline.h"
 #include "VulkanTexture.h"
 
 
@@ -92,7 +93,7 @@ std::optional<VulkanError> VulkanCommandBuffer::begin() {
 }
 
 std::optional<VulkanError> VulkanCommandBuffer::transformTexture(const VulkanTexture &texture,
-    const TextureUses beginUses, const TextureUses endUses) {
+        const TextureUses beginUses, const TextureUses endUses) const {
     const vk::ImageMemoryBarrier2 barrier{
         .srcStageMask = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
         .srcAccessMask = {},
@@ -104,7 +105,7 @@ std::optional<VulkanError> VulkanCommandBuffer::transformTexture(const VulkanTex
     };
     const vk::DependencyInfo dependencyInfo{
         .dependencyFlags = {},
-        .imageMemoryBarrierCount = 0,
+        .imageMemoryBarrierCount = 1,
         .pImageMemoryBarriers = &barrier
     };
     commandBuffer->pipelineBarrier2(dependencyInfo);
@@ -116,13 +117,35 @@ std::optional<VulkanError> VulkanCommandBuffer::transformBuffer(const VulkanBuff
     return std::nullopt;
 }
 
-std::optional<VulkanError> VulkanCommandBuffer::beginRenderPass() {
-    if (beganPass) return std::nullopt;
-    vk::RenderingInfo renderingInfo{
-        .colorAttachmentCount = 1,
+std::optional<VulkanError> VulkanCommandBuffer::beginRenderPass(
+        const std::vector<RenderAttachment<VulkanApi>> &renderAttachments) const {
+    if (beganPass || renderAttachments.empty()) return std::nullopt;
+    std::vector<vk::RenderingAttachmentInfo> attachments;
+    const vk::RenderingInfo info = VulkanConversion::mapRenderAttachments(renderAttachments, attachments);
+    commandBuffer->beginRendering(info);
+    commandBuffer->setViewport(0, vk::Viewport{
+        0.0f, 0.0f, static_cast<float>(renderAttachments[0].size.width),
+        static_cast<float>(renderAttachments[0].size.height), 0.0f, 1.0f
+    });
+    commandBuffer->setScissor(0, vk::Rect2D{vk::Offset2D(0, 0),
+        VulkanConversion::mapExtent2D(renderAttachments[0].size)});
+    return std::nullopt;
+}
 
-    };
-    commandBuffer->beginRendering();
+std::optional<VulkanError> VulkanCommandBuffer::draw(const uint32_t vertexCount, const uint32_t instanceCount,
+        const uint32_t firstVertex, const uint32_t firstInstance) const {
+    commandBuffer->draw(vertexCount, instanceCount, firstVertex, firstInstance);
+    return std::nullopt;
+}
+
+std::optional<VulkanError> VulkanCommandBuffer::setPipeline(const VulkanRenderPipeline &renderPipeline) const {
+    commandBuffer->bindPipeline(vk::PipelineBindPoint::eGraphics, renderPipeline.pipeline);
+    return std::nullopt;
+}
+
+std::optional<VulkanError> VulkanCommandBuffer::endRenderPass() const {
+    commandBuffer->endRendering();
+    return std::nullopt;
 }
 
 std::optional<VulkanError> VulkanCommandBuffer::end() {

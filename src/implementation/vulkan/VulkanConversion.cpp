@@ -12,6 +12,7 @@
 #include "Error.h"
 #include "../Error.h"
 #include "../TextureImpl.h"
+#include "VulkanTexture.h"
 
 namespace rhi::vulkan {
 vk::SampleCountFlagBits VulkanConversion::mapSampleCount(const uint32_t sampleCount) {
@@ -38,6 +39,14 @@ vk::ImageType VulkanConversion::mapTextureDimension(const renderium::TextureDime
 
 vk::Extent3D VulkanConversion::mapExtent3D(const renderium::Extent3D extent3d) {
     return {.width = extent3d.width, .height = extent3d.height, .depth = extent3d.depthOrArrayLayers};
+}
+
+vk::Extent2D VulkanConversion::mapExtent2D(const renderium::Extent2D extent2d) {
+    return { .width = extent2d.width, .height = extent2d.height };
+}
+
+vk::Extent2D VulkanConversion::mapExtent2D(const renderium::Extent3D extent3d) {
+    return { .width = extent3d.width, .height = extent3d.height };
 }
 
 vk::Format VulkanConversion::mapTextureFormat(const renderium::TextureFormat textureFormat) {
@@ -139,6 +148,64 @@ vk::ImageLayout VulkanConversion::mapTextureUses(const TextureUses uses) {
         case TextureUses::Present: return vk::ImageLayout::ePresentSrcKHR;
     }
     return vk::ImageLayout::eUndefined; // compiler want, want
+}
+
+vk::AttachmentLoadOp VulkanConversion::mapLoadOp(const renderium::LoadOp loadOp) {
+    switch (loadOp) {
+        case renderium::LoadOp::Load: return vk::AttachmentLoadOp::eLoad;
+        case renderium::LoadOp::Clear: return vk::AttachmentLoadOp::eClear;
+    }
+    return vk::AttachmentLoadOp::eClear;
+}
+
+vk::AttachmentStoreOp VulkanConversion::mapStoreOp(const renderium::StoreOp storeOp) {
+    switch (storeOp) {
+        case renderium::StoreOp::Store: return vk::AttachmentStoreOp::eStore;
+        case renderium::StoreOp::Discard: return vk::AttachmentStoreOp::eDontCare;
+    }
+    return vk::AttachmentStoreOp::eStore;
+}
+
+vk::ClearValue VulkanConversion::mapClearValue(const renderium::Color& color) {
+    return vk::ClearColorValue{
+        static_cast<float>(color.r),
+        static_cast<float>(color.g),
+        static_cast<float>(color.b),
+        static_cast<float>(color.a)
+    };
+}
+
+vk::RenderingAttachmentInfo VulkanConversion::mapRenderAttachment(const RenderAttachment<VulkanApi> &attachment) {
+    return {
+        .imageView = *attachment.view.view,
+        .imageLayout = mapTextureUses(attachment.currentUse),
+        .loadOp = mapLoadOp(attachment.loadOp),
+        .storeOp = mapStoreOp(attachment.storOp),
+        .clearValue = mapClearValue(attachment.clearValue)
+    };
+}
+
+vk::RenderingInfo VulkanConversion::mapRenderAttachments(const std::vector<RenderAttachment<VulkanApi>> &attachments,
+    std::vector<vk::RenderingAttachmentInfo> &renderingAttachments) {
+    if (attachments.empty()) {
+        return {
+            .renderArea = { .offset = { 0,0 }, .extent = { 0,0 } },
+            .layerCount = 0,
+            .colorAttachmentCount = 0,
+            .pColorAttachments = nullptr
+        };
+    }
+    renderingAttachments.reserve(attachments.size());
+    for (const auto& attachment: attachments) {
+        renderingAttachments.push_back(mapRenderAttachment(attachment));
+    }
+    vk::RenderingInfo info{
+        .renderArea = {.offset = { 0,0 }, .extent = {attachments[0].size.width, attachments[0].size.height}},
+        .layerCount = attachments[0].size.depthOrArrayLayers,
+        .colorAttachmentCount = static_cast<uint32_t>(attachments.size()),
+        .pColorAttachments = renderingAttachments.data()
+    };
+    return std::move(info);
 }
 
 vk::ImageViewType VulkanConversion::mapTextureViewDimension(const renderium::TextureViewDimension dimension) {

@@ -5,7 +5,10 @@
 #pragma once
 #include <vulkan/vulkan.hpp>
 
+#include "../CommandTranslation.h"
+
 namespace rhi {
+struct VulkanApi;
 enum class TextureUses;
 }
 
@@ -34,6 +37,8 @@ public:
     static vk::SampleCountFlagBits mapSampleCount(uint32_t sampleCount);
     static vk::ImageType mapTextureDimension(renderium::TextureDimension dimension);
     static vk::Extent3D mapExtent3D(renderium::Extent3D extent3d);
+    static vk::Extent2D mapExtent2D(renderium::Extent2D extent2d);
+    static vk::Extent2D mapExtent2D(renderium::Extent3D extent3d);
     static vk::Format mapTextureFormat(renderium::TextureFormat textureFormat);
     static renderium::TextureFormat toTextureFormat(vk::Format format);
     static vk::PresentModeKHR mapPresentMode(renderium::PresentMode presentMode);
@@ -41,6 +46,11 @@ public:
     static vk::ImageUsageFlags mapTextureUsages(renderium::TextureUsages textureUsages);
     static renderium::TextureUsages toTextureUsages(vk::ImageUsageFlags usages);
     static vk::ImageLayout mapTextureUses(TextureUses uses);
+    static vk::AttachmentLoadOp mapLoadOp(renderium::LoadOp loadOp);
+    static vk::AttachmentStoreOp mapStoreOp(renderium::StoreOp storeOp);
+    static vk::ClearValue mapClearValue(const renderium::Color &color);
+    static vk::RenderingAttachmentInfo mapRenderAttachment(const RenderAttachment<VulkanApi>& attachment);
+    static vk::RenderingInfo mapRenderAttachments(const std::vector<RenderAttachment<VulkanApi>>& attachments, std::vector<vk::RenderingAttachmentInfo>& renderingAttachments);
     static vk::ImageViewType mapTextureViewDimension(renderium::TextureViewDimension dimension);
     static vk::VertexInputRate mapVertexStepMode(renderium::VertexStepMode stepMode);
     static vk::Format mapVertexFormat(renderium::VertexFormat vertexFormat);

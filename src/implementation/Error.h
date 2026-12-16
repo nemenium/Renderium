@@ -59,7 +59,8 @@ enum class VulkanError {
     ImageBindingToMemoryFailed,
     FailedToCreateFence,
     FailedToBeginCommandBuffer,
-    FailedToEndCommandBuffer
+    FailedToEndCommandBuffer,
+    QueueSubmissionFailed
 };
 }
 

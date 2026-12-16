@@ -8,7 +8,6 @@
 
 #include "CommandEncoder.h"
 #include "DeviceState.h"
-#include "vulkan/VulkanCommandBuffer.h"
 #include "TextureImpl.h"
 #include "../utils/Multimap.h"
 #include "PassImpl.h"
@@ -37,11 +36,12 @@ template<PassType PType, typename Api>
 struct PassCommand {
     static constexpr auto Type = PType == PassType::Render ?
         CommandUnitType::RenderPass : CommandUnitType::ComputePass;
-    std::shared_ptr<PassImpl<PType, Api>> pass;
+    const PassImpl<PType, Api>* pass;
 };
 
 struct CommandCollection {
     utils::DataMultimap<CommandUnitType> commands;
+    std::vector<std::shared_ptr<IPassImpl>> passes; // keeps them alive via RAII
 };
 
 template<typename Api>

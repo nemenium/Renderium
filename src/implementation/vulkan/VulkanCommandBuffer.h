@@ -7,8 +7,14 @@
 
 #include "Result.h"
 #include "../CommandEncoderImpl.h"
+#include "../CommandTranslation.h"
+
+namespace rhi {
+struct VulkanApi;
+}
 
 namespace rhi::vulkan {
+class VulkanRenderPipeline;
 class VulkanBuffer;
 class VulkanTexture;
 class VulkanDevice;
@@ -48,12 +54,14 @@ class VulkanCommandBuffer {
 public:
     std::optional<VulkanError> begin();
 
-    std::optional<VulkanError> transformTexture(const VulkanTexture& texture, TextureUses beginUses, TextureUses endUses);
+    std::optional<VulkanError> transformTexture(const VulkanTexture& texture, TextureUses beginUses, TextureUses endUses) const;
     std::optional<VulkanError> transformBuffer(const VulkanBuffer& buffer, BufferUses beginUses, BufferUses endUses);
-    std::optional<VulkanError> beginRenderPass(renderium::Color clearColor, renderium::Extent2D dimensions, );
+    std::optional<VulkanError> beginRenderPass(const std::vector<RenderAttachment<VulkanApi>>& renderAttachments) const;
 
+    std::optional<VulkanError> draw(uint32_t vertexCount, uint32_t instanceCount, uint32_t firstVertex, uint32_t firstInstance) const;
+    std::optional<VulkanError> setPipeline(const VulkanRenderPipeline& renderPipeline) const;
 
-    std::optional<VulkanError> endRenderPass(renderium::Extent3D);
+    std::optional<VulkanError> endRenderPass() const;
     std::optional<VulkanError> end();
 
     ~VulkanCommandBuffer();
@@ -71,7 +79,6 @@ private:
     bool beganPass = false;
 
     friend class VulkanDevice;
-
 };
 
 }

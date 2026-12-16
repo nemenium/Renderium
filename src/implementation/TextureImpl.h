@@ -17,6 +17,8 @@ namespace rhi {
 
 template<typename Api>
 class SurfaceImpl;
+template<typename Api>
+class CommandTranslation;
 
 template<typename Api>
 class TextureViewImpl : public renderium::TextureView::Impl {
@@ -27,13 +29,19 @@ private:
     TextureView textureView;
 
     friend class TextureImpl<Api>;
+    friend class CommandTranslation<Api>;
 };
 
 template<typename Api>
 class TextureResource final : public renderium::detail::TextureResource {
 public:
-    TextureResource(std::shared_ptr<DeviceState<Api>> deviceState, const resource::ResourceId id)
-        : id(id), deviceState(std::move(deviceState)) {}
+    TextureResource(std::shared_ptr<DeviceState<Api>> deviceState, const resource::ResourceId id,
+        const renderium::TextureDescriptor& descriptor)
+        : renderium::detail::TextureResource(descriptor.size.width,
+                                             descriptor.size.height, descriptor.size.depthOrArrayLayers,
+                                             descriptor.mipLevelCount, descriptor.sampleCount, descriptor.dimension,
+                                             descriptor.format, descriptor.usage), id(id),
+                                             deviceState(std::move(deviceState)) {}
 
     ~TextureResource() override {
         deviceState->textures.removeRef(id.handle, id.version);
@@ -66,6 +74,7 @@ private:
 
     friend class DeviceImpl<Api>;
     friend class SurfaceImpl<Api>;
+    friend class CommandTranslation<Api>;
 };
 
 }

@@ -93,7 +93,7 @@ DeviceImpl<Api>::SharedTextureResource DeviceImpl<Api>::createTexture(
 
     auto id = deviceState->textures.allocate(std::unique_ptr<ITexture>(
         new TextureImpl<Api>(std::move(result.unwrap()), deviceState)));
-    return std::shared_ptr<renderium::detail::TextureResource>(new TextureResource<Api>(deviceState, id));
+    return std::shared_ptr<renderium::detail::TextureResource>(new TextureResource<Api>(deviceState, id, descriptor));
 }
 
 template<typename Api>
