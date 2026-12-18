@@ -148,29 +148,30 @@ std::optional<VulkanError> VulkanSurface::createSwapChain(const SurfaceImplConfi
     images = std::move(img);
 
     presentCompleteSemaphores.clear();
-    presentCompleteSemaphores.reserve(images.size());
-    for (uint32_t i = 0; i < images.size(); i++) {
-        auto semaphore = createSemaphore();
-        if (!semaphore) return VulkanError::FailedToCreateSwapChainSemaphores;
-        presentCompleteSemaphores.push_back(std::move(semaphore));
-    }
-
-    maxFramesInFlight = configuration.maxFramesInFlight;
-    frameIndex = imageIndex = 0;
-
-    renderFinishedSemaphores.clear();
-    renderFinishedSemaphores.reserve(maxFramesInFlight);
+    presentCompleteSemaphores.reserve(maxFramesInFlight);
 
     fences.clear();
     fences.reserve(maxFramesInFlight);
     for (uint32_t i = 0; i < maxFramesInFlight; i++) {
         auto semaphore = createSemaphore();
         if (!semaphore) return VulkanError::FailedToCreateSwapChainSemaphores;
-        renderFinishedSemaphores.push_back(std::move(semaphore));
+        presentCompleteSemaphores.push_back(std::move(semaphore));
 
         auto fence = createFence();
         if (!fence) return VulkanError::FailedToCreateFence;
         fences.push_back(std::move(*fence));
+    }
+
+    maxFramesInFlight = configuration.maxFramesInFlight;
+    frameIndex = imageIndex = 0;
+
+    renderFinishedSemaphores.clear();
+    renderFinishedSemaphores.reserve(images.size());
+
+    for (uint32_t i = 0; i < images.size(); i++) {
+        auto semaphore = createSemaphore();
+        if (!semaphore) return VulkanError::FailedToCreateSwapChainSemaphores;
+        renderFinishedSemaphores.push_back(std::move(semaphore));
     }
 
     return std::nullopt;
@@ -188,34 +189,10 @@ std::optional<VulkanError> VulkanSurface::configure(const SurfaceImplConfigurati
     return createSwapChain(configuration);
 }
 
-std::optional<VulkanError> VulkanSurface::begin() {
-    const auto fenceResult = device->getDevice().waitForFences(*fences[frameIndex], vk::True, UINT64_MAX);
-    if (fenceResult != vk::Result::eSuccess) {
-        return VulkanError::FailedToWaitForFence;
-    }
-
-    auto [imageResult, i] = swapChain.acquireNextImage(UINT64_MAX,
-        *presentCompleteSemaphores[imageIndex], nullptr);
-
-    if (imageResult == vk::Result::eErrorOutOfDateKHR) {
-        return VulkanError::SwapChainOutOfDate;
-    }
-    if (imageResult != vk::Result::eSuccess) { // could not get next image index to render to
-        return VulkanError::FailedToAcquireNextSwapChainImage;
-    }
-
-    imageIndex = i;
-    if (device->getDevice().resetFences(*fences[frameIndex]) != vk::Result::eSuccess) {
-        return VulkanError::FailedToResetFence;
-    }
-
-    return std::nullopt;
-}
-
 std::optional<VulkanError> VulkanSurface::present(const VulkanQueue &queue) {
     const vk::PresentInfoKHR info {
         .waitSemaphoreCount = 1,
-        .pWaitSemaphores = &**renderFinishedSemaphores[frameIndex],
+        .pWaitSemaphores = &**renderFinishedSemaphores[imageIndex],
         .swapchainCount = 1,
         .pSwapchains = &*swapChain,
         .pImageIndices = &imageIndex

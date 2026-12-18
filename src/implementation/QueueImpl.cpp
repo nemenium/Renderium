@@ -11,6 +11,9 @@
 #include "PassImpl.h"
 #include "vulkan/VulkanDevice.h"
 
+#include <thread>
+#include <chrono>
+
 namespace rhi {
 
 template<typename Api>
@@ -26,11 +29,17 @@ QueueImpl<Api>::QueueResult QueueImpl<Api>::create(std::shared_ptr<DeviceState<A
 template<typename Api>
 void QueueImpl<Api>::submit(const std::vector<std::reference_wrapper<const renderium::CommandBuffer>>& commandBuffers) {
     completedTimeline.set(devicePoll());
-    incrementTimeline();
 
     std::println("Updated timer for synchronization!");
 
+    auto currentGPUTimelineIndex = devicePoll();
     auto currentTimelineIndex = submitTimeline.get();
+
+    while ((currentTimelineIndex - currentGPUTimelineIndex) > 3) {
+        std::this_thread::yield();
+        currentGPUTimelineIndex = devicePoll();
+    }
+
     for (const auto& userCommandBuffer : commandBuffers) {
         auto& commandBuffer = static_cast<CommandBufferImpl<Api>&>(*userCommandBuffer.get().impl);
         std::println("Starting command buffer loop!");
@@ -45,8 +54,10 @@ void QueueImpl<Api>::submit(const std::vector<std::reference_wrapper<const rende
             CommandTranslation<Api>::surfacesFromCommandCollection(commandBuffer.collection, *deviceState);
         std::println("Got used surfaces!");
 
-        queue.submit(*commandBuffer.commandBuffer, usedSurfaces);
+        queue.submit(*commandBuffer.commandBuffer, *deviceState->device, usedSurfaces, currentTimelineIndex);
     }
+
+    incrementTimeline();
 }
 
 template<typename Api>

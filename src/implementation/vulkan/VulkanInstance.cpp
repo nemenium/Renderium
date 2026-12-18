@@ -4,6 +4,7 @@
 
 #include "VulkanInstance.h"
 
+#include <print>
 #include <vulkan/vulkan.hpp>
 
 #include "../Error.h"
@@ -82,8 +83,17 @@ VulkanInstance::InstanceResult VulkanInstance::create(const renderium::InstanceD
     auto [result, instance] = context.createInstance(instanceInfo);
     if (result != vk::Result::eSuccess) return InstanceResult::err(VulkanError::InstanceCreationFailed);
 
-    return InstanceResult::ok(VulkanInstance( std::move(context),
-        std::move(instance), VK_VERSION_1_3));
+    auto inst = VulkanInstance( std::move(context),
+        std::move(instance), VK_VERSION_1_3);
+
+    if (descriptor.debug) {
+        auto debugResult = inst.setupDebugMessenger();
+        if (debugResult.has_value()) {
+            return InstanceResult::err(*debugResult);
+        }
+    }
+
+    return InstanceResult::ok(std::move(inst));
 }
 
 std::vector<char const *> VulkanInstance::getRequiredSurfaceExtensions() {
@@ -103,6 +113,36 @@ std::vector<char const *> VulkanInstance::getRequiredSurfaceExtensions() {
 #endif
 
     return extensions;
+}
+
+VKAPI_ATTR vk::Bool32 VKAPI_CALL debugCallback(vk::DebugUtilsMessageSeverityFlagBitsEXT severity,
+    vk::DebugUtilsMessageTypeFlagsEXT type, const vk::DebugUtilsMessengerCallbackDataEXT* pCallbackData,
+    void* userData) {
+    std::println("Validation layer: type {} message: {}", vk::to_string(type), pCallbackData->pMessage);
+    return vk::False;
+}
+
+std::optional<VulkanError> VulkanInstance::setupDebugMessenger() {
+    using SeverityFlags = vk::DebugUtilsMessageSeverityFlagBitsEXT;
+    const vk::DebugUtilsMessageSeverityFlagsEXT severity(SeverityFlags::eInfo | SeverityFlags::eVerbose |
+        SeverityFlags::eWarning | SeverityFlags::eError);
+    using TypeFlags = vk::DebugUtilsMessageTypeFlagBitsEXT;
+    const vk::DebugUtilsMessageTypeFlagsEXT
+        types(TypeFlags::ePerformance | TypeFlags::eGeneral | TypeFlags::eValidation);
+
+    const vk::DebugUtilsMessengerCreateInfoEXT info{
+        .messageSeverity = severity,
+        .messageType = types,
+        .pfnUserCallback = &debugCallback
+    };
+
+    auto [result, dbg] = instance.createDebugUtilsMessengerEXT(info);
+    if (result != vk::Result::eSuccess) {
+        return VulkanError::ValidationCreationFailed;
+    }
+    debugMessenger = std::move(dbg);
+
+    return std::nullopt;
 }
 
 }

@@ -37,6 +37,9 @@ private:
     vk::raii::Context context;
     vk::raii::Instance instance = nullptr;
 
+    std::optional<VulkanError> setupDebugMessenger();
+    vk::raii::DebugUtilsMessengerEXT debugMessenger = nullptr;
+
     uint32_t vulkanVersion;
 
     friend class VulkanAdapter;

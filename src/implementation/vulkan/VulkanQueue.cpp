@@ -4,6 +4,8 @@
 
 #include "VulkanQueue.h"
 
+#include <print>
+
 #include "VulkanDevice.h"
 #include "VulkanSurface.h"
 
@@ -13,32 +15,57 @@ VulkanQueue::QueueResult VulkanQueue::create(const VulkanDevice &device) {
     return QueueResult::ok(VulkanQueue(device.getDevice().getQueue(device.getQueueFamilyIndex(), 0)));
 }
 
-std::optional<VulkanError> VulkanQueue::submit(const VulkanCommandBuffer &commandBuffer,
-    const std::vector<VulkanSurface *> &surfaces) const {
+std::optional<VulkanError> VulkanQueue::submit(const VulkanCommandBuffer &commandBuffer, const VulkanDevice &device,
+    const std::vector<VulkanSurface *> &surfaces, uint32_t currentSubmitIndex) const {
 
     // The semaphores that we need to wait on, this is to prevent rendering to a swap chain that is currently being presented.
-    std::vector<vk::Semaphore> waitPresentCompleteSemaphores;
-    waitPresentCompleteSemaphores.reserve(surfaces.size());
+    std::vector<vk::Semaphore> waitSemaphores;
+    std::vector<uint64_t> waitValues;
+    waitSemaphores.reserve(surfaces.size() + 1);
+
     // The semaphores that we need to signal, so when we are ready rendering, the swap chain(s) can present the output.
-    std::vector<vk::Semaphore> signalPresentCompleteSemaphores;
-    signalPresentCompleteSemaphores.reserve(surfaces.size());
+    std::vector<vk::Semaphore> signalSemaphores;
+    std::vector<uint64_t> signalValues;
+    signalSemaphores.reserve(surfaces.size() + 1);
+
+    // The stage inside the pipeline where the waiting needs to be done.
+    std::vector<vk::PipelineStageFlags> waitStages;
+    waitValues.reserve(surfaces.size() + 1);
+
+    // Initialization for the one timeline index of the device
+    waitSemaphores.push_back(*device.getTimelineSemaphore().getSemaphore());
+    waitValues.push_back(currentSubmitIndex);
+    waitStages.emplace_back(vk::PipelineStageFlagBits::eColorAttachmentOutput);
+
+    signalSemaphores.push_back(*device.getTimelineSemaphore().getSemaphore());
+    signalValues.push_back(currentSubmitIndex + 1);
 
     for (auto* surface : surfaces) {
-        const uint32_t previousImageIndex = ((surface->imageIndex - 1) + surface->images.size()) % surface->images.size();
-        waitPresentCompleteSemaphores.push_back(*surface->presentCompleteSemaphores[previousImageIndex]);
-        signalPresentCompleteSemaphores.push_back(*surface->presentCompleteSemaphores[surface->imageIndex]);
-        surface->begin();
+        std::println("HIIIIIIIIIIIIIIIIIIIIIIIII");
+        waitSemaphores.push_back(*surface->presentCompleteSemaphores[surface->frameIndex]);
+        waitValues.push_back(0);
+        waitStages.emplace_back(vk::PipelineStageFlagBits::eColorAttachmentOutput);
+
+        signalSemaphores.push_back(*surface->renderFinishedSemaphores[surface->imageIndex]);
+        signalValues.push_back(0);
     }
 
-    vk::PipelineStageFlags waitForPresentationFinishedStage(vk::PipelineStageFlagBits::eColorAttachmentOutput);
+    vk::TimelineSemaphoreSubmitInfo timelineInfo{
+        .waitSemaphoreValueCount = static_cast<uint32_t>(waitValues.size()),
+        .pWaitSemaphoreValues = waitValues.data(),
+        .signalSemaphoreValueCount = static_cast<uint32_t>(signalValues.size()),
+        .pSignalSemaphoreValues = signalValues.data(),
+    };
+
     const vk::SubmitInfo info {
-        .waitSemaphoreCount = static_cast<uint32_t>(surfaces.size()),
-        .pWaitSemaphores = waitPresentCompleteSemaphores.data(),
-        .pWaitDstStageMask = &waitForPresentationFinishedStage,
+        .pNext = &timelineInfo,
+        .waitSemaphoreCount = static_cast<uint32_t>(waitSemaphores.size()),
+        .pWaitSemaphores = waitSemaphores.data(),
+        .pWaitDstStageMask = waitStages.data(),
         .commandBufferCount = 1,
         .pCommandBuffers = &*commandBuffer.getCommandBuffer(),
-        .signalSemaphoreCount = static_cast<uint32_t>(surfaces.size()),
-        .pSignalSemaphores = signalPresentCompleteSemaphores.data()
+        .signalSemaphoreCount = static_cast<uint32_t>(signalSemaphores.size()),
+        .pSignalSemaphores = signalSemaphores.data()
     };
     if (queue.submit(info) != vk::Result::eSuccess) {
         return VulkanError::QueueSubmissionFailed;

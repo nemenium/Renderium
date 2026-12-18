@@ -18,8 +18,8 @@ public:
     using QueueResult = renderium::Result<VulkanQueue, VulkanError>;
     static QueueResult create(const VulkanDevice& device);
 
-    std::optional<VulkanError> submit(const VulkanCommandBuffer& commandBuffer,
-        const std::vector<VulkanSurface*>& surfaces) const;
+    std::optional<VulkanError> submit(const VulkanCommandBuffer& commandBuffer, const VulkanDevice& device,
+        const std::vector<VulkanSurface*>& surfaces, uint32_t currentSubmitIndex) const;
 
     [[nodiscard]] const vk::raii::Queue& getQueue() const  { return queue; }
 private:

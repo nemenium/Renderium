@@ -39,6 +39,9 @@ struct PassCommand {
     const PassImpl<PType, Api>* pass;
 };
 
+template<utils::EnumType Enum>
+using CommandCollectionEntry = std::pair<Enum, uint32_t>;
+
 struct CommandCollection {
     utils::DataMultimap<CommandUnitType> commands;
     std::vector<std::shared_ptr<IPassImpl>> passes; // keeps them alive via RAII

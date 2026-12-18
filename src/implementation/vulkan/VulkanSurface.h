@@ -53,7 +53,6 @@ private:
 public:
     std::optional<VulkanError> configure(const SurfaceImplConfiguration<VulkanApi>& configuration);
 
-    std::optional<VulkanError> begin();
     std::optional<VulkanError> present(const VulkanQueue& queue);
 private:
     explicit VulkanSurface(vk::raii::SurfaceKHR surface) : surface(std::move(surface)) {}
@@ -73,6 +72,7 @@ private:
 
     friend class VulkanDevice;
     friend class VulkanQueue;
+    friend class VulkanCommandBuffer;
 };
 
 }

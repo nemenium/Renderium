@@ -60,7 +60,8 @@ enum class VulkanError {
     FailedToCreateFence,
     FailedToBeginCommandBuffer,
     FailedToEndCommandBuffer,
-    QueueSubmissionFailed
+    QueueSubmissionFailed,
+    ValidationCreationFailed
 };
 }
 

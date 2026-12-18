@@ -14,6 +14,7 @@ struct VulkanApi;
 }
 
 namespace rhi::vulkan {
+class VulkanSurface;
 class VulkanRenderPipeline;
 class VulkanBuffer;
 class VulkanTexture;
@@ -54,7 +55,12 @@ class VulkanCommandBuffer {
 public:
     std::optional<VulkanError> begin();
 
+private:
+    void transformImage(vk::Image image, vk::ImageLayout beginLayout, vk::ImageLayout endLayout) const;
+public:
     std::optional<VulkanError> transformTexture(const VulkanTexture& texture, TextureUses beginUses, TextureUses endUses) const;
+    std::optional<VulkanError> transformSurface(const VulkanSurface& surface, TextureUses beginUse) const;
+
     std::optional<VulkanError> transformBuffer(const VulkanBuffer& buffer, BufferUses beginUses, BufferUses endUses);
     std::optional<VulkanError> beginRenderPass(const std::vector<RenderAttachment<VulkanApi>>& renderAttachments) const;
 

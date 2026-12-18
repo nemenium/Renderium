@@ -96,14 +96,19 @@ private:
 
         using ValueResult = renderium::Result<uint64_t, VulkanError>;
         ValueResult getValue() override;
+
+        const vk::raii::Semaphore& getSemaphore() const { return semaphore; }
     private:
         explicit VulkanTimelineSemaphore(vk::raii::Semaphore semaphore) : semaphore(std::move(semaphore)) {}
         vk::raii::Semaphore semaphore;
     };
     // class VulkanFenceTimeline : public IVulkanTimeline {};
+public:
+    [[nodiscard]] const VulkanTimelineSemaphore& getTimelineSemaphore() const {
+        return static_cast<VulkanTimelineSemaphore&>(*timeline);
+    }
 
     // --- memory manager ---
-public:
     using BufferResult = renderium::Result<VulkanBuffer, VulkanError>;
     BufferResult createBuffer(const renderium::BufferDescriptor& descriptor);
 

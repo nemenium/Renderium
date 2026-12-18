@@ -6,6 +6,7 @@
 
 #include <__ranges/enumerate_view.h>
 #include <__ranges/views.h>
+#include <ranges>
 
 #include "API.h"
 #include "PassImpl.h"
@@ -62,6 +63,11 @@ void CommandTranslation<Api>::translateCommands(CommandBufferImpl<Api> &commandB
         }
     }
 
+    auto surfaces = surfacesFromCommandCollection(commandBuffer.collection, *commandBuffer.deviceState);
+    for (auto* surface : surfaces) {
+        transformSurface(*commandBuffer.commandBuffer, *surface, TextureUses::RenderTarget, process);
+    }
+
     end(*commandBuffer.commandBuffer, process);
 }
 
@@ -114,6 +120,15 @@ void CommandTranslation<Api>::transformTexture(CommandBufferImpl<Api>& commandBu
 }
 
 template<typename Api>
+void CommandTranslation<Api>::transformSurface(CommandBuffer &commandBuffer, Surface &surface, TextureUses beginUsage,
+        Process& process) {
+    auto result = commandBuffer.transformSurface(surface, beginUsage);
+    if (result.has_value()) {
+        process.report(Api::toError(*result));
+    }
+}
+
+template<typename Api>
 void CommandTranslation<Api>::beginRenderPass(CommandBuffer &commandBuffer, const PassImpl<PassType::Render, Api> &pass,
     Process &process) {
     std::vector<RenderAttachment<Api>> renderAttachments;
@@ -128,6 +143,7 @@ void CommandTranslation<Api>::beginRenderPass(CommandBuffer &commandBuffer, cons
         auto it = pass.textureScope.getChanges().find(id);
         if (it == pass.textureScope.getChanges().end()) {
             process.report(TranslationError);
+            continue;
         }
 
         auto& tex = att.textureView.textureResource;

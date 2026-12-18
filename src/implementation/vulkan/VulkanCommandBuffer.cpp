@@ -92,16 +92,16 @@ std::optional<VulkanError> VulkanCommandBuffer::begin() {
     return std::nullopt;
 }
 
-std::optional<VulkanError> VulkanCommandBuffer::transformTexture(const VulkanTexture &texture,
-        const TextureUses beginUses, const TextureUses endUses) const {
+void VulkanCommandBuffer::transformImage(const vk::Image image, const vk::ImageLayout beginLayout,
+        const vk::ImageLayout endLayout) const {
     const vk::ImageMemoryBarrier2 barrier{
         .srcStageMask = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
         .srcAccessMask = {},
         .dstStageMask = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
         .dstAccessMask = vk::AccessFlagBits2::eColorAttachmentWrite,
-        .oldLayout = VulkanConversion::mapTextureUses(beginUses),
-        .newLayout = VulkanConversion::mapTextureUses(endUses),
-        .image = texture.image
+        .oldLayout = beginLayout,
+        .newLayout = endLayout,
+        .image = image
     };
     const vk::DependencyInfo dependencyInfo{
         .dependencyFlags = {},
@@ -109,11 +109,25 @@ std::optional<VulkanError> VulkanCommandBuffer::transformTexture(const VulkanTex
         .pImageMemoryBarriers = &barrier
     };
     commandBuffer->pipelineBarrier2(dependencyInfo);
+}
+
+std::optional<VulkanError> VulkanCommandBuffer::transformTexture(const VulkanTexture &texture,
+                                                                 const TextureUses beginUses, const TextureUses endUses) const {
+    transformImage(texture.image, VulkanConversion::mapTextureUses(beginUses),
+        VulkanConversion::mapTextureUses(endUses));
+    return std::nullopt;
+}
+
+std::optional<VulkanError> VulkanCommandBuffer::transformSurface(const VulkanSurface &surface,
+    const TextureUses beginUse) const {
+    const auto texture = surface.images[surface.imageIndex];
+    transformImage(texture, VulkanConversion::mapTextureUses(beginUse),
+        vk::ImageLayout::ePresentSrcKHR);
     return std::nullopt;
 }
 
 std::optional<VulkanError> VulkanCommandBuffer::transformBuffer(const VulkanBuffer &buffer, BufferUses beginUses,
-    BufferUses endUses) {
+                                                                BufferUses endUses) {
     return std::nullopt;
 }
 

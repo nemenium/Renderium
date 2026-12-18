@@ -5,6 +5,8 @@
 #include "Engine.h"
 
 #include <assert.h>
+#include <thread>
+#include <chrono>
 
 #include "Shader.h"
 
@@ -18,7 +20,7 @@ Engine::EngineResult Engine::create() {
     std::printf("Window creation succeeded!\n");
 
     // instance
-    auto instanceResult = Instance::create({});
+    auto instanceResult = Instance::create({ .debug = true });
     if (!instanceResult.isOk()) {
         return EngineResult::err(instanceResult.unwrapError());
     }
@@ -77,7 +79,7 @@ Engine::EngineResult Engine::create() {
         .height = 600,
         .usage = usages,
         .format = formats[0],
-        .presentMode = renderium::PresentMode::Mailbox
+        .presentMode = PresentMode::Immediate
     });
     std::printf("Surface configuration succeeded!\n");
 

@@ -37,11 +37,15 @@ private:
     };
 
     using CommandBuffer = Api::CommandBuffer;
+    using Surface = Api::Surface;
     // translation commands
     static void begin(CommandBuffer& commandBuffer, Process& process);
 
     static void transformTexture(CommandBufferImpl<Api>& commandBuffer,
         const Transformation<TextureUses>& transformation, Process& process);
+    static void transformSurface(CommandBuffer& commandBuffer, Surface& surface, TextureUses beginUsage,
+        Process& process);
+    // Transform it to a state where it can be presented.
 
     static void beginRenderPass(CommandBuffer& commandBuffer, const PassImpl<PassType::Render, Api>& pass, Process& process);
 
