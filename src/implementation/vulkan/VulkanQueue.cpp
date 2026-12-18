@@ -41,7 +41,6 @@ std::optional<VulkanError> VulkanQueue::submit(const VulkanCommandBuffer &comman
     signalValues.push_back(currentSubmitIndex + 1);
 
     for (auto* surface : surfaces) {
-        std::println("HIIIIIIIIIIIIIIIIIIIIIIIII");
         waitSemaphores.push_back(*surface->presentCompleteSemaphores[surface->frameIndex]);
         waitValues.push_back(0);
         waitStages.emplace_back(vk::PipelineStageFlagBits::eColorAttachmentOutput);

@@ -10,6 +10,7 @@
 #include "vulkan/VulkanQueue.h"
 #include "QueueImpl.h"
 #include <memory>
+#include <print>
 
 namespace rhi {
 
@@ -45,7 +46,7 @@ void validateSurfaceConfiguration(Process& process, const renderium::SurfaceConf
 template<typename Api>
 renderium::SurfaceCapabilities SurfaceImpl<Api>::getCapabilities(const renderium::Device &device) {
     const auto& deviceImpl = static_cast<const DeviceImpl<Api>&>(*device.impl);
-    return surface.getCapabilities(deviceImpl.getBackendDevice());
+    return surface->getCapabilities(deviceImpl.getBackendDevice());
 }
 
 template<typename Api>
@@ -70,7 +71,7 @@ bool SurfaceImpl<Api>::configure(const renderium::SurfaceConfiguration &configur
         .maxFramesInFlight = configuration.maxFramesInFlight
     };
 
-    auto optional = surface.configure(implConfiguration);
+    auto optional = surface->configure(implConfiguration);
     if (optional.has_value()) {
         process.report(Api::toError(*optional));
     }
@@ -99,7 +100,7 @@ std::shared_ptr<renderium::detail::TextureResource> SurfaceImpl<Api>::getCurrent
         }
     }
 
-    auto result = surface.getCurrentTexture();
+    auto result = surface->getCurrentTexture();
     dirty = false;
 
     auto process = Process(deviceState->errorState);
@@ -109,7 +110,8 @@ std::shared_ptr<renderium::detail::TextureResource> SurfaceImpl<Api>::getCurrent
     }
 
     currentTextureId = deviceState->textures.allocate(std::unique_ptr<ITexture>(
-        new TextureImpl<Api>(std::move(result.unwrap()), deviceState)));
+        new TextureImpl<Api>(std::move(result.unwrap()), deviceState, surface)));
+    deviceState->textureTracker.add(currentTextureId);
 
     return std::shared_ptr<renderium::detail::TextureResource>(
         new TextureResource<Api>(deviceState, currentTextureId, surfaceDescription));
@@ -119,11 +121,10 @@ template<typename Api>
 void SurfaceImpl<Api>::present() {
     deviceState->textureTracker.remove(currentTextureId);
     if (queue == nullptr) {
-        // std::putchar('a');
         return;
     }
     dirty = true;
-    surface.present(queue->queue);
+    surface->present(queue->queue);
 }
 
 template class QueueImpl<VulkanApi>;

@@ -47,9 +47,9 @@ public:
     // implement
     void present() override;
 private:
-    explicit SurfaceImpl(Surface surface)
+    explicit SurfaceImpl(std::shared_ptr<Surface> surface)
         : surface(std::move(surface)) {}
-    Surface surface;
+    std::shared_ptr<Surface> surface;
     std::shared_ptr<DeviceState<Api>> deviceState;
     std::shared_ptr<QueueImpl<Api>> queue = nullptr;
 

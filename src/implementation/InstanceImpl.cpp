@@ -26,7 +26,7 @@ InstanceImpl<Api>::AdapterResult InstanceImpl<Api>::requestAdapter(
     const renderium::RequestAdapterOptions &options) {
     AdapterImplOptions<Api> adapterOptions {
         .surface = options.compatibleSurface ?
-            &static_cast<const SurfaceImpl<Api>&>(*options.compatibleSurface->impl).surface : nullptr,
+            &*static_cast<const SurfaceImpl<Api>&>(*options.compatibleSurface->impl).surface : nullptr,
         .powerPreference = options.powerPreference
     };
     auto result = Api::Adapter::create(instance, adapterOptions);
@@ -44,7 +44,8 @@ InstanceImpl<Api>::SurfaceResult InstanceImpl<Api>::createSurface(const renderiu
         return SurfaceResult::err(renderium::RequestError::SurfaceCreateError);
     }
     return SurfaceResult::ok(
-        std::unique_ptr<renderium::Surface::Impl>(new SurfaceImpl<Api>(std::move(result.unwrap()))));
+        std::unique_ptr<renderium::Surface::Impl>(new SurfaceImpl<Api>(
+            std::make_unique<typename Api::Surface>(std::move(result.unwrap())))));
 }
 
 template class InstanceImpl<VulkanApi>;

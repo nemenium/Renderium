@@ -13,6 +13,7 @@
 
 #include <thread>
 #include <chrono>
+#include <print>
 
 namespace rhi {
 

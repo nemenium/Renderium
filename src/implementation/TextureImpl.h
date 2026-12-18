@@ -45,6 +45,7 @@ public:
 
     ~TextureResource() override {
         deviceState->textures.removeRef(id.handle, id.version);
+        deviceState->textureTracker.remove(id);
     }
 
     std::unique_ptr<renderium::TextureView::Impl>
@@ -63,14 +64,16 @@ template<typename Api>
 class TextureImpl : public ITexture {
 public:
     using Texture = Api::Texture;
+    using Surface = Api::Surface;
+
     std::unique_ptr<renderium::TextureView::Impl> createView(const renderium::TextureViewDescriptor &descriptor) override;
 private:
     explicit TextureImpl(Texture texture, std::weak_ptr<DeviceState<Api>> weakDeviceState,
-        std::shared_ptr<SurfaceImpl<Api>> surface = nullptr) : texture(std::move(texture)),
+        std::shared_ptr<Surface> surface = nullptr) : texture(std::move(texture)),
         weakDeviceState(std::move(weakDeviceState)), surface(std::move(surface)) {}
     Texture texture;
     std::weak_ptr<DeviceState<Api>> weakDeviceState;
-    std::shared_ptr<SurfaceImpl<Api>> surface = nullptr;
+    std::shared_ptr<Surface> surface = nullptr;
 
     friend class DeviceImpl<Api>;
     friend class SurfaceImpl<Api>;

@@ -33,7 +33,7 @@ void UsageTracker<T>::merge(const ScopeTracker<T>& scope) {
 }
 
 template<Use T>
-std::optional<T> UsageTracker<T>::get(resource::ResourceId id) {
+auto UsageTracker<T>::get(resource::ResourceId id) -> std::optional<T> {
     std::lock_guard guard(lock);
     if (!usages.contains(id)) return std::nullopt;
     return usages.at(id);

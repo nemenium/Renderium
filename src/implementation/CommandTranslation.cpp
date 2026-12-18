@@ -4,8 +4,7 @@
 
 #include "CommandTranslation.h"
 
-#include <__ranges/enumerate_view.h>
-#include <__ranges/views.h>
+#include <print>
 #include <ranges>
 
 #include "API.h"
@@ -83,13 +82,14 @@ std::vector<typename Api::Surface*> CommandTranslation<Api>::surfacesFromCommand
         const auto* pass = data.getObject<const PassCommand<PassType::Render, Api>>(index);
         if (!pass) continue;
 
-        for (const auto& attachment : pass->pass->renderAttachments) {
+        for (const auto& attachment : pass->pass->renderAttachments) { // vec empty error
             auto& textureResource = static_cast<TextureResource<Api>&>(*attachment.textureView.textureResource);
             auto* texturePtr = deviceState.textures.get(textureResource.getId());
             if (!texturePtr) continue;
             auto& texture = static_cast<TextureImpl<Api>&>(*texturePtr);
             if (!texture.surface) continue; // The texture doesn't come from a surface.
-            usedSurfaces.push_back(&texture.surface.get()->surface);
+
+            usedSurfaces.push_back(&*texture.surface);
         }
     }
 

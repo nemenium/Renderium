@@ -32,10 +32,12 @@ VulkanDevice::QueueIndexResult VulkanDevice::getQueueIndex(const vk::QueueFlagBi
 VulkanDevice::VulkanDeviceResult VulkanDevice::createDevice(const vk::raii::PhysicalDevice &physicalDevice,
     const bool surfaceSupport, uint32_t queueFamilyIndex) {
 
-    vk::StructureChain<vk::PhysicalDeviceFeatures2 ,vk::PhysicalDeviceVulkan11Features, vk::PhysicalDeviceVulkan13Features,
+    vk::StructureChain<vk::PhysicalDeviceFeatures2, vk::PhysicalDeviceVulkan11Features,
+        vk::PhysicalDeviceVulkan12Features, vk::PhysicalDeviceVulkan13Features,
         vk::PhysicalDeviceExtendedDynamicStateFeaturesEXT> featureChain{
             {.features = {}},
             {.shaderDrawParameters = true},
+            {.timelineSemaphore = true},
             {.synchronization2 = true, .dynamicRendering = true},
             {.extendedDynamicState = true}
     };

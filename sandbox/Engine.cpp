@@ -10,6 +10,8 @@
 
 #include "Shader.h"
 
+#define DEBUG
+
 Engine::EngineResult Engine::create() {
     // window
     auto windowResult = Window::create({});
@@ -79,7 +81,7 @@ Engine::EngineResult Engine::create() {
         .height = 600,
         .usage = usages,
         .format = formats[0],
-        .presentMode = PresentMode::Immediate
+        .presentMode = PresentMode::Mailbox
     });
     std::printf("Surface configuration succeeded!\n");
 

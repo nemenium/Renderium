@@ -127,6 +127,7 @@ target_compile_definitions(Renderium PUBLIC
         VULKAN_HPP_NO_EXCEPTIONS
         VK_ENABLE_BETA_EXTENSIONS
 )
+
 if(WIN32)
     target_compile_definitions(Renderium PRIVATE
             VK_USE_PLATFORM_WIN32_KHR
@@ -143,6 +144,10 @@ target_link_libraries( Renderium
         glfw
         slang::slang
 )
+
+if(MINGW)
+    target_link_libraries(Renderium stdc++exp)
+endif()
 
 foreach(_file ${SLANG_RUNTIME_FILES})
     add_custom_command(TARGET Renderium POST_BUILD

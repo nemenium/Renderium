@@ -33,6 +33,7 @@ struct Multimap {
         auto offset = alignUp(alignof(T), index);
 
         auto* ptr = data.emplaceObject<T>(offset, std::forward<Args>(args)...);
+        if (!ptr) return nullptr;
 
         if constexpr (requires { entries.emplace_back(T::Type, offset); }) {
             entries.emplace_back(T::Type, offset);

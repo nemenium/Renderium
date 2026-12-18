@@ -101,7 +101,14 @@ void VulkanCommandBuffer::transformImage(const vk::Image image, const vk::ImageL
         .dstAccessMask = vk::AccessFlagBits2::eColorAttachmentWrite,
         .oldLayout = beginLayout,
         .newLayout = endLayout,
-        .image = image
+        .image = image,
+        .subresourceRange = vk::ImageSubresourceRange{
+            .aspectMask = vk::ImageAspectFlagBits::eColor,
+            .baseMipLevel = 0,
+            .levelCount = 1,
+            .baseArrayLayer = 0,
+            .layerCount = 1
+        }
     };
     const vk::DependencyInfo dependencyInfo{
         .dependencyFlags = {},

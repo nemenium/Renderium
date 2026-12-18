@@ -16,7 +16,7 @@ namespace resource {
 
 void ResourceTracker::addDependencies(const std::vector<ResourceId> &ids, const uint32_t timelineIndex) {
     if (timelineIndex < timeline) return;
-    if (timelineIndex != timeline) insertFrame(timelineIndex);
+    if (dependencies.empty() || timelineIndex != timeline) insertFrame(timelineIndex);
 
     auto& front = *dependencies.front().second;
     front.insert(front.end(), ids.begin(), ids.end());
@@ -24,13 +24,13 @@ void ResourceTracker::addDependencies(const std::vector<ResourceId> &ids, const 
 
 void ResourceTracker::reserveAt(const uint32_t timelineIndex, const uint32_t size) {
     if (timelineIndex < timeline) return;
-    if (timelineIndex != timeline) insertFrame(timelineIndex);
+    if (dependencies.empty() || timelineIndex != timeline) insertFrame(timelineIndex);
     dependencies.front().second->reserve(size);
 }
 
 void ResourceTracker::addDependency(const ResourceId &id, const uint32_t timelineIndex) {
     if (timelineIndex < timeline) return;
-    if (timelineIndex != timeline) insertFrame(timelineIndex);
+    if (dependencies.empty() || timelineIndex != timeline) insertFrame(timelineIndex);
     dependencies.front().second->push_back(id);
 }
 

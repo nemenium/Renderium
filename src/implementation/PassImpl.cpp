@@ -15,6 +15,7 @@ void PassImpl<PassType::Render, Api>::begin(const renderium::RenderPassDescripto
     auto deviceState = weakDeviceState.lock();
     if (!deviceState) return; // validation(device state is invalid)
 
+    renderAttachments.reserve(descriptor.colorAttachments.size());
     for (auto& attachment : descriptor.colorAttachments) {
         if (!attachment.textureView.textureResource) continue; // validation(view was created with a dead texture)
         auto resource = static_cast<const TextureResource<Api>&>(*attachment.textureView.textureResource);
@@ -27,6 +28,8 @@ void PassImpl<PassType::Render, Api>::begin(const renderium::RenderPassDescripto
         if (!uses.has_value()) continue; // Texture doesn't exist in the texture tracker
 
         textureScope.addUsage(id,*uses, TextureUses::RenderTarget);
+
+        renderAttachments.push_back(attachment);
     }
 }
 

@@ -57,7 +57,7 @@ int main() {
 
         renderPass.setPipeline(engine.getRenderPipeline());
 
-        renderPass.draw(3);
+        renderPass.draw(36864);
 
         renderPass.end();
 

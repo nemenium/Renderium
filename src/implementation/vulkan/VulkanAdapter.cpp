@@ -155,9 +155,16 @@ renderium::SupportedFeatures VulkanAdapter::requestFeatures() const {
     const auto f = physicalDevice->getFeatures();
     const auto p = physicalDevice->getProperties();
 
+#ifdef VK_KHR_portability_subset
     const auto featuresStructChain = physicalDevice->getFeatures2<vk::PhysicalDeviceFeatures2,
         vk::PhysicalDeviceVulkan11Features, vk::PhysicalDeviceVulkan12Features,
         vk::PhysicalDeviceVulkan13Features, vk::PhysicalDevicePortabilitySubsetFeaturesKHR>();
+#else
+    const auto featuresStructChain = physicalDevice->getFeatures2<vk::PhysicalDeviceFeatures2,
+        vk::PhysicalDeviceVulkan11Features, vk::PhysicalDeviceVulkan12Features,
+        vk::PhysicalDeviceVulkan13Features>();
+#endif
+
     const auto propertiesStructureChain = physicalDevice->getProperties2<vk::PhysicalDeviceProperties2,
     vk::PhysicalDeviceVulkan11Properties, vk::PhysicalDeviceVulkan13Properties>();
 
@@ -168,7 +175,6 @@ renderium::SupportedFeatures VulkanAdapter::requestFeatures() const {
     const auto& p13 = propertiesStructureChain.get<vk::PhysicalDeviceVulkan13Properties>();
 
     auto queueFamilyProps = physicalDevice->getQueueFamilyProperties();
-    const auto& portability = featuresStructChain.get<vk::PhysicalDevicePortabilitySubsetFeaturesKHR>();
 
     renderium::SupportedFeatures features = {};
 
@@ -299,7 +305,10 @@ renderium::SupportedFeatures VulkanAdapter::requestFeatures() const {
             features |= renderium::SupportedFeatures::SubgroupSizeControl;
 
     bool swz = true;
+#ifdef VK_KHR_portability_subset
+    const auto& portability = featuresStructChain.get<vk::PhysicalDevicePortabilitySubsetFeaturesKHR>();
     if (hasExtension(vk::KHRPortabilitySubsetExtensionName)) swz = portability.imageViewFormatSwizzle;
+#endif
     if (swz) features |= renderium::SupportedFeatures::TextureComponentSwizzle;
 
     return features;

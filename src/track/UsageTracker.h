@@ -6,6 +6,7 @@
 #include <unordered_map>
 #include <vector>
 #include <map>
+#include <optional>
 
 #include "ScopeTracker.h"
 #include "../resource/ResourceManager.h"
