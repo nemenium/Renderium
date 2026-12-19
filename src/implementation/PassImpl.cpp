@@ -29,7 +29,12 @@ void PassImpl<PassType::Render, Api>::begin(const renderium::RenderPassDescripto
 
         textureScope.addUsage(id,*uses, TextureUses::RenderTarget);
 
-        renderAttachments.push_back(attachment);
+        renderAttachments.push_back({
+            attachment.textureView,
+            attachment.clearValue,
+            attachment.loadOp,
+            attachment.storeOp
+        });
     }
 }
 

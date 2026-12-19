@@ -29,9 +29,14 @@ QueueImpl<Api>::QueueResult QueueImpl<Api>::create(std::shared_ptr<DeviceState<A
 
 template<typename Api>
 void QueueImpl<Api>::submit(const std::vector<std::reference_wrapper<const renderium::CommandBuffer>>& commandBuffers) {
-    completedTimeline.set(devicePoll());
+    std::lock_guard guard(lock);
 
-    std::println("Updated timer for synchronization!");
+    completedTimeline.set(devicePoll());
+    while (!inFlightPasses.empty() &&
+        inFlightPasses.front().timelineIndex < completedTimeline.get()) {
+        inFlightPasses.pop_front();
+    }
+    dependencyTracker.updateDependencies(completedTimeline.get());
 
     auto currentGPUTimelineIndex = devicePoll();
     auto currentTimelineIndex = submitTimeline.get();
@@ -43,19 +48,15 @@ void QueueImpl<Api>::submit(const std::vector<std::reference_wrapper<const rende
 
     for (const auto& userCommandBuffer : commandBuffers) {
         auto& commandBuffer = static_cast<CommandBufferImpl<Api>&>(*userCommandBuffer.get().impl);
-        std::println("Starting command buffer loop!");
         dependencyTracker.addDependenciesFromCommandCollection(commandBuffer.collection, currentTimelineIndex);
-        std::println("Inserted pipeline dependencies!");
 
         CommandTranslation<Api>::translateCommands(commandBuffer);
 
-        std::println("Translation completed!");
-
         std::vector<typename Api::Surface*> usedSurfaces =
             CommandTranslation<Api>::surfacesFromCommandCollection(commandBuffer.collection, *deviceState);
-        std::println("Got used surfaces!");
 
         queue.submit(*commandBuffer.commandBuffer, *deviceState->device, usedSurfaces, currentTimelineIndex);
+        inFlightPasses.push_back({currentTimelineIndex, commandBuffer.collection.passes});
     }
 
     incrementTimeline();

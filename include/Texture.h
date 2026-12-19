@@ -113,7 +113,7 @@ class TextureView {
     explicit TextureView(std::unique_ptr<Impl> impl, std::shared_ptr<detail::TextureResource> textureResource)
         : textureResource(std::move(textureResource)), impl(std::move(impl)) {}
     std::shared_ptr<detail::TextureResource> textureResource;
-    std::unique_ptr<Impl> impl;
+    std::shared_ptr<Impl> impl;
 
     friend class Texture;
     friend class detail::TextureResource;

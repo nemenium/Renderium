@@ -6,6 +6,7 @@
 #include <queue>
 
 #include "Pass.h"
+#include "Texture.h"
 #include "PipelineImpl.h"
 #include "../track/ScopeTracker.h"
 #include "../utils/Data.h"
@@ -75,8 +76,15 @@ private:
     // the pipeline of this pass
     std::shared_ptr<RenderPipelineResource<Api>> currentPipeline = nullptr;
 
+    struct OwnedRenderPassColorAttachment {
+        renderium::TextureView textureView;
+        renderium::Color clearValue;
+        renderium::LoadOp loadOp;
+        renderium::StoreOp storeOp;
+    };
+
     // used render attachments
-    std::vector<renderium::RenderPassColorAttachment> renderAttachments;
+    std::vector<OwnedRenderPassColorAttachment> renderAttachments;
 
     // Scopes of the buffer and texture
     track::ScopeTracker<TextureUses> textureScope;

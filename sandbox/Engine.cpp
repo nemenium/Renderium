@@ -4,13 +4,10 @@
 
 #include "Engine.h"
 
-#include <assert.h>
 #include <thread>
 #include <chrono>
 
 #include "Shader.h"
-
-#define DEBUG
 
 Engine::EngineResult Engine::create() {
     // window
@@ -22,7 +19,7 @@ Engine::EngineResult Engine::create() {
     std::printf("Window creation succeeded!\n");
 
     // instance
-    auto instanceResult = Instance::create({ .debug = true });
+    auto instanceResult = Instance::create({});
     if (!instanceResult.isOk()) {
         return EngineResult::err(instanceResult.unwrapError());
     }
@@ -77,11 +74,11 @@ Engine::EngineResult Engine::create() {
         surface.getCapabilities(device);
     surface.configure({
         .device = &device,
-        .width = 800,
-        .height = 600,
+        .width = 10,
+        .height = 10,
         .usage = usages,
         .format = formats[0],
-        .presentMode = PresentMode::Mailbox
+        .presentMode = PresentMode::Immediate
     });
     std::printf("Surface configuration succeeded!\n");
 

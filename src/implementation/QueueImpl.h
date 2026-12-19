@@ -4,6 +4,8 @@
 
 #pragma once
 
+#include <deque>
+
 #include "CommandBufferImpl.h"
 #include "../track/DependencyTracker.h"
 #include "DeviceState.h"
@@ -37,7 +39,14 @@ private:
 
     DependencyTracker<Api> dependencyTracker;
 
-    std::queue<CommandBufferImpl<Api>> commands;
+    // multi thread sync
+    std::mutex lock;
+
+    struct InFlightPasses {
+        uint32_t timelineIndex;
+        std::vector<std::shared_ptr<IPassImpl>> passes;
+    };
+    std::deque<InFlightPasses> inFlightPasses;
     friend class DeviceImpl<Api>;
     friend class SurfaceImpl<Api>;
 };

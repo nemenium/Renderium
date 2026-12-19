@@ -21,7 +21,7 @@ void printUInt8Vector(const std::vector<uint8_t>& text) {
     std::cout << std::dec << std::endl;
 }
 
-#define DEBUG true
+#define DEBUG false
 
 
 using namespace renderium;

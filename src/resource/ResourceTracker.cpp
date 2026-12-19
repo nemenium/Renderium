@@ -41,6 +41,16 @@ void ResourceTracker::insertFrame(uint32_t timelineIndex) {
 
 template<typename T>
 void ResourceTracker::removeDependencies(ResourceManager<T> &resourceManager, const uint32_t currentTimelineIndex) {
+    while (!dependencies.empty() && dependencies.back().first < currentTimelineIndex) {
+        for (const ResourceId& id : *dependencies.back().second) {
+            const bool beingUsed = std::any_of(dependencies.begin(), dependencies.end() - 1,
+                [&id](const auto& frame) {
+                    return std::find(frame.second->begin(), frame.second->end(), id) != frame.second->end();
+                }); // resource used by other frames
+            if (!beingUsed) resourceManager.releaseResource(id);
+        }
+        dependencies.pop_back();
+    }
 }
 
 template void ResourceTracker::removeDependencies<rhi::IRenderPipeline>(

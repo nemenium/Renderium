@@ -157,6 +157,8 @@ private:
 
         std::unordered_map<uint32_t, Heap> bufferHeaps;
         std::unordered_map<uint32_t, Heap> textureHeaps;
+
+        std::mutex lock;
     };
     MemoryManager memoryManager;
 

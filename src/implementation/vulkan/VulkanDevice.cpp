@@ -4,6 +4,7 @@
 
 #include "VulkanDevice.h"
 #include <memory>
+#include <ostream>
 #include <ranges>
 
 #include "Device.h"
@@ -429,6 +430,7 @@ VulkanDevice::CommandPoolManager::CommandPoolResult VulkanDevice::CommandPoolMan
     if (!result.isOk()) {
         return CommandPoolResult::err(result.unwrapError());
     }
+    std::println("New command pool!");
     return CommandPoolResult::ok(std::move(result.unwrap()));
 }
 

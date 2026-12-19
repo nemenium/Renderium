@@ -15,11 +15,28 @@ void DependencyTracker<Api>::addDependenciesFromCommandCollection(const CommandC
         const std::uint32_t currentTimelineIndex) {
     for (const auto&[type, index] : collection.commands.entries) {
         switch (type) {
+            case CommandUnitType::TextureTransformation: {
+                const auto* transformation = collection.commands.data.
+                    getObject<const Transformation<TextureUses>>(index);
+                if (!transformation) {
+                    break;
+                }
+                textureTracker.addDependency(transformation->id, currentTimelineIndex);
+                break;
+            }
+            case CommandUnitType::BufferTransformation: {
+                const auto* transformation = collection.commands.data.
+                    getObject<const Transformation<BufferUses>>(index);
+                if (!transformation) {
+                    break;
+                }
+                bufferTracker.addDependency(transformation->id, currentTimelineIndex);
+                break;
+            }
             case CommandUnitType::RenderPass: {
                 const auto* pass = collection.commands.data.
                     getObject<const PassCommand<PassType::Render, Api>>(index);
                 if (!pass) {
-                    std::printf("NOO");
                     break;
                 }
                 addRenderPipelineDependency(pass->pass->currentPipeline->id, currentTimelineIndex);
