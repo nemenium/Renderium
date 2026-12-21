@@ -149,9 +149,10 @@ VulkanDevice::TextureResult VulkanDevice::createTexture(const renderium::Texture
     if (descriptor.size.height == 0 || descriptor.size.width == 0)
         return TextureResult::err(VulkanError::InvalidImageDimensions);
 
+    const auto format = VulkanConversion::mapTextureFormat(descriptor.format);
     const vk::ImageCreateInfo imageInfo {
         .imageType = VulkanConversion::mapTextureDimension(descriptor.dimension),
-        .format = VulkanConversion::mapTextureFormat(descriptor.format),
+        .format = format,
         .extent = VulkanConversion::mapExtent3D(descriptor.size),
         .mipLevels = descriptor.mipLevelCount,
         .arrayLayers = 1,
@@ -187,7 +188,7 @@ VulkanDevice::TextureResult VulkanDevice::createTexture(const renderium::Texture
         return TextureResult::err(VulkanError::ImageBindingToMemoryFailed);
     }
 
-    return TextureResult::ok(VulkanTexture(shared_from_this(),
+    return TextureResult::ok(VulkanTexture(shared_from_this(), format,
     [this](const uint32_t poolIdx, const uint32_t nodeIdx, const uint32_t memoryType) {
         memoryManager.freeTexture(poolIdx, nodeIdx, memoryType); // destructor callback
     }, allocation, image));
@@ -229,7 +230,7 @@ MemoryAllocation VulkanDevice::MemoryManager::bufferAllocation(const uint32_t al
     const uint32_t typeFilter, const vk::MemoryPropertyFlags memoryProperties) {
     if (size == 0) return {};
 
-    const auto memoryType = findMemoryType(typeFilter, memoryProperties);
+    const auto memoryType = findMemoryType(physicalDevice, typeFilter, memoryProperties);
     if (!memoryType) return{}; // no available memory type found
 
     return allocate(bufferHeaps[*memoryType], alignment, size, *memoryType);
@@ -239,7 +240,7 @@ MemoryAllocation VulkanDevice::MemoryManager::textureAllocation(const uint32_t a
     const uint32_t typeFilter, const vk::MemoryPropertyFlags memoryProperties) {
     if (size == 0) return {};
 
-    const auto memoryType = findMemoryType(typeFilter, memoryProperties);
+    const auto memoryType = findMemoryType(physicalDevice, typeFilter, memoryProperties);
     if (!memoryType) return{}; // no available memory type found
 
     return allocate(textureHeaps[*memoryType], alignment, size, *memoryType);
@@ -269,8 +270,8 @@ const vk::raii::DeviceMemory * VulkanDevice::MemoryManager::getBufferMemory(cons
     return getDeviceMemory(bufferHeaps[memoryType], poolIdx);
 }
 
-std::optional<uint32_t> VulkanDevice::MemoryManager::findMemoryType(const uint32_t typeFilter,
-                                                                    const vk::MemoryPropertyFlags properties) const {
+std::optional<uint32_t> VulkanDevice::MemoryManager::findMemoryType(const vk::raii::PhysicalDevice& physicalDevice,
+    const uint32_t typeFilter, const vk::MemoryPropertyFlags properties) {
     const vk::PhysicalDeviceMemoryProperties memoryProperties = physicalDevice.getMemoryProperties();
 
     for (uint32_t i = 0; i < memoryProperties.memoryTypeCount; i++) {
@@ -309,7 +310,7 @@ MemoryAllocation VulkanDevice::MemoryManager::allocate(Heap &heap, const uint32_
     auto&[memory, tlsf] = heap;
 
     // the object could be just instantiated
-    const TLSFAllocation allocation = tlsf.allocate(alignment, size);
+    const ::memory::TLSFAllocation allocation = tlsf.allocate(alignment, size);
 
     if (!allocation.valid) {
         size = std::max(size, DEFAULT_SIZE);
@@ -322,7 +323,7 @@ MemoryAllocation VulkanDevice::MemoryManager::allocate(Heap &heap, const uint32_
         }
 
         const uint32_t poolIdx = tlsf.createPool({size});
-        const TLSFAllocation fitAllocation = tlsf.allocate(poolIdx, alignment, size);
+        const ::memory::TLSFAllocation fitAllocation = tlsf.allocate(poolIdx, alignment, size);
         if (!fitAllocation.valid) return {}; // this would normally not happen
 
         memory.insert_or_assign(poolIdx, std::move(allocationResult.unwrap()));

@@ -10,6 +10,8 @@
 #include "CommandTranslation.h"
 #include "PassImpl.h"
 #include "vulkan/VulkanDevice.h"
+#include "BufferImpl.h"
+#include "IBuffer.h"
 
 #include <thread>
 #include <chrono>
@@ -46,6 +48,7 @@ void QueueImpl<Api>::submit(const std::vector<std::reference_wrapper<const rende
         currentGPUTimelineIndex = devicePoll();
     }
 
+    auto process = Process(deviceState->errorState);
     for (const auto& userCommandBuffer : commandBuffers) {
         auto& commandBuffer = static_cast<CommandBufferImpl<Api>&>(*userCommandBuffer.get().impl);
         dependencyTracker.addDependenciesFromCommandCollection(commandBuffer.collection, currentTimelineIndex);
@@ -55,11 +58,40 @@ void QueueImpl<Api>::submit(const std::vector<std::reference_wrapper<const rende
         std::vector<typename Api::Surface*> usedSurfaces =
             CommandTranslation<Api>::surfacesFromCommandCollection(commandBuffer.collection, *deviceState);
 
-        queue.submit(*commandBuffer.commandBuffer, *deviceState->device, usedSurfaces, currentTimelineIndex);
+        auto result = queue.submit(*commandBuffer.commandBuffer, usedSurfaces, currentTimelineIndex);
+        if (result.has_value()) {
+            process.report(Api::toError(*result));
+            continue;
+        }
+
         inFlightPasses.push_back({currentTimelineIndex, commandBuffer.collection.passes});
     }
 
     incrementTimeline();
+}
+
+template<typename Api>
+void QueueImpl<Api>::writeBuffer(const renderium::detail::Resource &buffer, const uint64_t bufferOffset,
+    const std::span<const std::byte> data, const uint64_t dataOffset, const uint64_t size) {
+    const auto* bufferPtr = deviceState->buffers.get(
+        static_cast<const BufferResource<Api>&>(buffer).getId());
+
+    auto process = Process(deviceState->errorState);
+    if (!bufferPtr) {
+        process.report({
+            renderium::ErrorFilter::Validation,
+            "Failed to write to buffer because it is dead."
+        });
+        return;
+    }
+    auto result = queue.writeBuffer(static_cast<BufferImpl<Api>*>(bufferPtr)->buffer,
+        bufferOffset, data, dataOffset, size);
+}
+
+template<typename Api>
+void QueueImpl<Api>::writeTexture(const renderium::TexelCopyTextureInfo &destination, const std::span<const std::byte> data,
+    const renderium::TexelCopyBufferLayout &dataLayout, const renderium::Extent3D &size) {
+    Impl::writeTexture(destination, data, dataLayout, size);
 }
 
 template<typename Api>

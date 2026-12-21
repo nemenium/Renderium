@@ -7,7 +7,7 @@
 #include <bit>
 #include <limits>
 
-namespace rhi {
+namespace memory {
 
 TLSF::TLSF(const uint32_t defaultAlignment) : defaultAlignment(defaultAlignment) {
     // index 0 is reserved for an invalid pool

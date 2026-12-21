@@ -55,11 +55,13 @@ public:
 
     std::optional<VulkanError> present(const VulkanQueue& queue);
 private:
-    explicit VulkanSurface(vk::raii::SurfaceKHR surface) : surface(std::move(surface)) {}
+    explicit VulkanSurface(vk::raii::SurfaceKHR surface)
+        : surface(std::move(surface)), format(vk::Format::eB8G8R8A8Srgb) {} // Default format when it isn't initialized
 
     vk::raii::SurfaceKHR surface;
     vk::raii::SwapchainKHR swapChain = nullptr;
     std::vector<vk::Image> images;
+    vk::Format format;
 
     uint32_t maxFramesInFlight = 3;
     uint32_t frameIndex = 0;

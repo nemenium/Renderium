@@ -18,6 +18,14 @@
 namespace rhi {
 
 template<typename Api>
+struct TexelCopyTextureInfoImpl {
+    const Api::Texture& texture;
+    uint32_t mipLevel = 0;
+    renderium::Origin3D origin = {};
+    renderium::TextureAspect aspect = renderium::TextureAspect::All;
+};
+
+template<typename Api>
 class QueueImpl : public renderium::Queue::Impl {
 public:
     using Queue = Api::Queue;
@@ -26,6 +34,12 @@ public:
     static QueueResult create(std::shared_ptr<DeviceState<Api>> deviceState);
 
     void submit(const std::vector<std::reference_wrapper<const renderium::CommandBuffer>>& commandBuffers) override;
+
+    void writeBuffer(const renderium::detail::Resource &buffer, uint64_t bufferOffset, std::span<const std::byte> data,
+        uint64_t dataOffset, uint64_t size) override;
+
+    void writeTexture(const renderium::TexelCopyTextureInfo &destination, std::span<const std::byte> data,
+        const renderium::TexelCopyBufferLayout &dataLayout, const renderium::Extent3D &size) override;
 private:
     explicit QueueImpl(Queue queue, std::shared_ptr<DeviceState<Api>> deviceState)
         : queue(std::move(queue)), deviceState(std::move(deviceState)), dependencyTracker(this->deviceState) {}
@@ -35,6 +49,7 @@ private:
     void incrementTimeline();
     synchronization::TimelineCounter submitTimeline;
     uint32_t devicePoll();
+
     synchronization::TimelineCounter completedTimeline;
 
     DependencyTracker<Api> dependencyTracker;
@@ -43,7 +58,7 @@ private:
     std::mutex lock;
 
     struct InFlightPasses {
-        uint32_t timelineIndex;
+        uint32_t timelineIndex{};
         std::vector<std::shared_ptr<IPassImpl>> passes;
     };
     std::deque<InFlightPasses> inFlightPasses;

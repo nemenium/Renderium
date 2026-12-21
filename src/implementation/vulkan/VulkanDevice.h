@@ -136,9 +136,10 @@ private:
         [[nodiscard]] const vk::raii::DeviceMemory* getBufferMemory(uint32_t poolIdx, uint32_t memoryType);
 
         static constexpr uint64_t DEFAULT_SIZE = 1<<24;
-    private:
-        [[nodiscard]] std::optional<uint32_t> findMemoryType(uint32_t typeFilter, vk::MemoryPropertyFlags properties) const;
 
+        [[nodiscard]] static std::optional<uint32_t> findMemoryType(const vk::raii::PhysicalDevice& physicalDevice, uint32_t typeFilter,
+            vk::MemoryPropertyFlags properties);
+    private:
         using DeviceMemoryResult = renderium::Result<vk::raii::DeviceMemory, VulkanError>;
         [[nodiscard]] DeviceMemoryResult allocateDeviceMemory(uint64_t size, uint32_t memoryType) const;
 
@@ -146,7 +147,7 @@ private:
         struct Heap {
             // first one for the pool index
             std::unordered_map<uint32_t, vk::raii::DeviceMemory> memory;
-            TLSF tlsf;
+            ::memory::TLSF tlsf;
         };
         [[nodiscard]] static const vk::raii::DeviceMemory* getDeviceMemory(const Heap& heap, uint32_t poolIdx);
 
@@ -161,9 +162,11 @@ private:
         std::mutex lock;
     };
     MemoryManager memoryManager;
+public:
+    static constexpr std::optional<uint32_t>(*findMemoryType)(const vk::raii::PhysicalDevice& physicalDevice, uint32_t typeFilter,
+            vk::MemoryPropertyFlags properties) = &MemoryManager::findMemoryType;
 
     // --- command pool manager ---
-public:
     using CommandBufferResult = renderium::Result<std::unique_ptr<VulkanCommandBuffer>, VulkanError>;
     CommandBufferResult createCommandBuffer();
     void releaseCommandBuffer(uint32_t handle);

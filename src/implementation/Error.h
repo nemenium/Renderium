@@ -10,6 +10,7 @@ namespace rhi {
 
 // Vulkan
 namespace vulkan {
+
 enum class VulkanError {
     UnhandledException,
     InvalidArgument,
@@ -61,8 +62,12 @@ enum class VulkanError {
     FailedToBeginCommandBuffer,
     FailedToEndCommandBuffer,
     QueueSubmissionFailed,
-    ValidationCreationFailed
+    ValidationCreationFailed,
+    StagingBufferCreationFailed,
+    BufferBindingToMemoryFailed,
+    MappingBufferFailed
 };
+
 }
 
 // --- Window API's Errors ---

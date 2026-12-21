@@ -79,7 +79,7 @@ VulkanSurface::TextureResult VulkanSurface::getCurrentTexture() {
 
     imageIndex = imgIndx;
 
-    return TextureResult::ok(VulkanTexture(device, images[imageIndex],
+    return TextureResult::ok(VulkanTexture(device, format, images[imageIndex],
         std::make_unique<SynchronizationContext>(getCurrentSynchronization())));
 }
 
@@ -107,7 +107,7 @@ std::optional<VulkanError> VulkanSurface::destroySwapChain() const {
 }
 
 std::optional<VulkanError> VulkanSurface::createSwapChain(const SurfaceImplConfiguration<VulkanApi> &configuration) {
-    const vk::Format format = VulkanConversion::mapTextureFormat(configuration.format);
+    format = VulkanConversion::mapTextureFormat(configuration.format);
     const vk::ImageUsageFlags usage = VulkanConversion::mapTextureUsages(configuration.usage);
     const vk::PresentModeKHR presentMode = VulkanConversion::mapPresentMode(configuration.presentMode);
 

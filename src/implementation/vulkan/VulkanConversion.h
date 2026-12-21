@@ -59,6 +59,9 @@ public:
     static vk::CullModeFlagBits mapCullMode(renderium::CullMode cullMode);
     static vk::BufferUsageFlags mapBufferUsages(renderium::BufferUsages bufferUsages);
 
+    // sizes
+    static uint32_t formatSize(vk::Format format);
+
     // error
     static renderium::Error toError(VulkanError error);
     static renderium::RequestError toRequestError(VulkanError error);

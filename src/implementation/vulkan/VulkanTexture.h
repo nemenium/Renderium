@@ -42,33 +42,36 @@ public:
     }
     VulkanTexture& operator=(VulkanTexture&&) = delete;
 
+    ~VulkanTexture();
+
     using TextureViewResult = renderium::Result<VulkanTextureView, VulkanError>;
     [[nodiscard]] TextureViewResult createView(const renderium::TextureViewDescriptor& descriptor) const;
 
-    ~VulkanTexture();
+    [[nodiscard]] vk::Format getFormat() const { return format; }
 
     static constexpr vk::MemoryPropertyFlags memoryProperties = vk::MemoryPropertyFlagBits::eDeviceLocal;
 private:
-    explicit VulkanTexture(std::shared_ptr<VulkanDevice> device,
+    explicit VulkanTexture(std::shared_ptr<VulkanDevice> device, const vk::Format format,
         std::function<void(uint32_t, uint32_t, uint32_t)> destructCallback, const MemoryAllocation& allocation,
         const vk::Image image, std::unique_ptr<SynchronizationContext> swapChainContext)
-        : destructCallback(std::move(destructCallback)), image(image), device(std::move(device)),
-        swapChainContext(std::move(swapChainContext)), poolIdx(allocation.poolIndex), nodeIdx(allocation.nodeIndex),
-        memoryType(allocation.memoryType) {}
+        : destructCallback(std::move(destructCallback)), image(image), format(format),
+        device(std::move(device)), swapChainContext(std::move(swapChainContext)), poolIdx(allocation.poolIndex),
+        nodeIdx(allocation.nodeIndex), memoryType(allocation.memoryType) {}
 
     // for normal texture
-    explicit VulkanTexture(std::shared_ptr<VulkanDevice> device,
+    explicit VulkanTexture(std::shared_ptr<VulkanDevice> device, const vk::Format format,
         std::function<void(uint32_t, uint32_t, uint32_t)> destructCallback, const MemoryAllocation& allocation,
         const vk::Image image) :
-        VulkanTexture(std::move(device), std::move(destructCallback), allocation, image, nullptr) {}
+        VulkanTexture(std::move(device), format, std::move(destructCallback), allocation, image, nullptr) {}
 
     // for swapchain texture
-    explicit VulkanTexture(std::shared_ptr<VulkanDevice> device, const vk::Image image,
+    explicit VulkanTexture(std::shared_ptr<VulkanDevice> device, const vk::Format format, const vk::Image image,
         std::unique_ptr<SynchronizationContext> swapChainContext)
-        : VulkanTexture(std::move(device), {}, {}, image, std::move(swapChainContext)) {}
+        : VulkanTexture(std::move(device), format, {}, {}, image, std::move(swapChainContext)) {}
 
     std::function<void(uint32_t, uint32_t, uint32_t)> destructCallback;
     vk::Image image;
+    vk::Format format;
     std::shared_ptr<VulkanDevice> device;
 
     // if it is a swapchain texture

@@ -43,6 +43,12 @@ struct Extent3D {
     uint32_t depthOrArrayLayers;
 };
 
+struct Origin3D {
+    uint32_t x = 0;
+    uint32_t y = 0;
+    uint32_t z = 0;
+};
+
 enum class TextureDimension  {
     D1,
     D2,
@@ -183,7 +189,24 @@ private:
     std::shared_ptr<detail::TextureResource> resource;
     friend class Device;
     friend class Surface;
+    friend class Queue;
 };
+
+// Structs for copying data into textures
+
+struct TexelCopyTextureInfo {
+    const Texture& texture;
+    uint32_t mipLevel = 0;
+    Origin3D origin = {};
+    TextureAspect aspect = TextureAspect::All;
+};
+
+struct TexelCopyBufferLayout {
+    uint64_t offset = 0;
+    uint32_t bytesPerRow;
+    uint32_t rowsPerImage;
+};
+
 
 }
 

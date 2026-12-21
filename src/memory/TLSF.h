@@ -7,7 +7,7 @@
 #include <utility>
 #include <vector>
 
-namespace rhi {
+namespace memory {
 
 struct TLSFPoolDescriptor {
     uint64_t size = 0;

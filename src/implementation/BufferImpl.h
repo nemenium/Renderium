@@ -26,6 +26,9 @@ public:
     ~BufferResource() override {
         deviceState->buffers.removeRef(id.handle, id.version);
     }
+
+    [[nodiscard]] DeviceState<Api>& getDeviceState() const { return *deviceState; }
+    [[nodiscard]] resource::ResourceId getId() const { return id; }
 private:
     resource::ResourceId id;
     std::shared_ptr<DeviceState<Api>> deviceState;

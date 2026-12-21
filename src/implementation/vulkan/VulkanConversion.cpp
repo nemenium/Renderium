@@ -288,6 +288,25 @@ vk::BufferUsageFlags VulkanConversion::mapBufferUsages(const renderium::BufferUs
     return finalUsage;
 }
 
+uint32_t VulkanConversion::formatSize(const vk::Format format) {
+    switch (format) {
+        case vk::Format::eR8Unorm: return 1;
+        case vk::Format::eR8G8Unorm:
+        case vk::Format::eD16Unorm: return 2;
+        case vk::Format::eR8G8B8A8Unorm:
+        case vk::Format::eR8G8B8A8Srgb:
+        case vk::Format::eB8G8R8A8Unorm: // most common case
+        case vk::Format::eB8G8R8A8Srgb:
+        case vk::Format::eD24UnormS8Uint:
+        case vk::Format::eD32Sfloat: return 4;
+        case vk::Format::eD32SfloatS8Uint: return 5;
+        case vk::Format::eR16G16B16A16Sfloat: return 8;
+        case vk::Format::eR32G32B32A32Sfloat: return 16;
+        default: return 4; // unsupported
+    }
+}
+
+
 renderium::Error VulkanConversion::toError(const VulkanError error) {
     switch (error) {
         case VulkanError::InvalidBufferSize: return {

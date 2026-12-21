@@ -49,6 +49,7 @@ private:
 
     std::shared_ptr<detail::Resource> resource;
     friend class Device;
+    friend class Queue;
 };
 
 }

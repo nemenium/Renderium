@@ -6,6 +6,10 @@
 
 #include <vector>
 #include <memory>
+#include <span>
+
+#include "Pass.h"
+#include "../src/resource/ResourceManager.h"
 
 namespace rhi {
 template<typename Api>
@@ -17,6 +21,10 @@ class DeviceImpl;
 }
 
 namespace renderium {
+struct Extent3D;
+struct TexelCopyBufferLayout;
+class Buffer;
+struct TexelCopyTextureInfo;
 class Device;
 enum class RequestError;
 class CommandBuffer;
@@ -25,11 +33,22 @@ class Queue {
 public:
     void submit(const std::vector<std::reference_wrapper<const CommandBuffer>>& commandBuffers) const;
     void submit(const CommandBuffer& commandBuffer) const;
+
+    // size 0 is default
+    void writeBuffer(const Buffer& buffer, uint64_t bufferOffset, std::span<const std::byte> data,
+        uint64_t dataOffset = 0, uint64_t size = 0) const;
+    void writeTexture(const TexelCopyTextureInfo& destination, std::span<const std::byte> data,
+        const TexelCopyBufferLayout& dataLayout, const Extent3D& size) const;
 private:
     struct Impl {
         virtual ~Impl() = default;
 
-        virtual void submit(const std::vector<std::reference_wrapper<const CommandBuffer>>& commandBuffers) = 0;
+        virtual void submit(const std::vector<std::reference_wrapper<const CommandBuffer>>& commandBuffers);
+
+        virtual void writeBuffer(const detail::Resource& buffer, uint64_t bufferOffset, std::span<const std::byte> data,
+            uint64_t dataOffset, uint64_t size);
+        virtual void writeTexture(const TexelCopyTextureInfo& destination, std::span<const std::byte> data,
+            const TexelCopyBufferLayout& dataLayout, const Extent3D& size);
     };
     std::shared_ptr<Impl> impl;
 
