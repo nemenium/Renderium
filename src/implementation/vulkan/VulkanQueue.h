@@ -5,11 +5,13 @@
 #pragma once
 #include <vulkan/vulkan_raii.hpp>
 
+#include "../../../include/Texture.h"
 #include "Result.h"
 #include "../Error.h"
-#include "../QueueImpl.h"
 
 namespace rhi {
+template<typename Api>
+struct TexelCopyTextureInfoImpl;
 struct VulkanApi;
 }
 

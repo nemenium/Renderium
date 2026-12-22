@@ -4,10 +4,10 @@
 
 #pragma once
 #include <functional>
+#include <memory>
 #include <utility>
 
 #include "Result.h"
-#include "VulkanDevice.h"
 #include "../Error.h"
 
 namespace renderium {
@@ -15,6 +15,8 @@ struct BufferDescriptor;
 }
 
 namespace rhi::vulkan {
+class VulkanDevice;
+struct MemoryAllocation;
 
 class VulkanBuffer {
 public:
@@ -29,9 +31,7 @@ public:
     ~VulkanBuffer();
 private:
     explicit VulkanBuffer(std::shared_ptr<VulkanDevice> device,
-        std::function<void(uint32_t, uint32_t, uint32_t)> destructCallback, const MemoryAllocation& allocation)
-        : destructCallback(std::move(destructCallback)), device(std::move(device)),
-        poolIdx(allocation.poolIndex), nodeIdx(allocation.nodeIndex), memoryType(allocation.memoryType) {}
+        std::function<void(uint32_t, uint32_t, uint32_t)> destructCallback, const MemoryAllocation& allocation);
 
     std::function<void(uint32_t, uint32_t, uint32_t)> destructCallback;
     std::shared_ptr<VulkanDevice> device;

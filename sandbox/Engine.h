@@ -34,6 +34,9 @@ private:
 
     LoopFunction loopFunc;
 
+    static constexpr uint32_t width = 800;
+    static constexpr uint32_t height = 600;
+
     Window window;
     uint32_t lastWidth, lastHeight;
     Instance instance;

@@ -8,7 +8,7 @@ namespace rhi {
 
 class IBuffer {
 public:
-    ~IBuffer() = default;
+    virtual ~IBuffer() = default;
 };
 
 }

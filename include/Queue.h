@@ -43,12 +43,12 @@ private:
     struct Impl {
         virtual ~Impl() = default;
 
-        virtual void submit(const std::vector<std::reference_wrapper<const CommandBuffer>>& commandBuffers);
+        virtual void submit(const std::vector<std::reference_wrapper<const CommandBuffer>>& commandBuffers) = 0;
 
         virtual void writeBuffer(const detail::Resource& buffer, uint64_t bufferOffset, std::span<const std::byte> data,
-            uint64_t dataOffset, uint64_t size);
+            uint64_t dataOffset, uint64_t size) = 0;
         virtual void writeTexture(const TexelCopyTextureInfo& destination, std::span<const std::byte> data,
-            const TexelCopyBufferLayout& dataLayout, const Extent3D& size);
+            const TexelCopyBufferLayout& dataLayout, const Extent3D& size) = 0;
     };
     std::shared_ptr<Impl> impl;
 

@@ -12,6 +12,7 @@
 #include "vulkan/VulkanDevice.h"
 #include "BufferImpl.h"
 #include "IBuffer.h"
+#include "vulkan/VulkanQueue.h"
 
 #include <thread>
 #include <chrono>
@@ -73,7 +74,7 @@ void QueueImpl<Api>::submit(const std::vector<std::reference_wrapper<const rende
 template<typename Api>
 void QueueImpl<Api>::writeBuffer(const renderium::detail::Resource &buffer, const uint64_t bufferOffset,
     const std::span<const std::byte> data, const uint64_t dataOffset, const uint64_t size) {
-    const auto* bufferPtr = deviceState->buffers.get(
+    auto* bufferPtr = deviceState->buffers.get(
         static_cast<const BufferResource<Api>&>(buffer).getId());
 
     auto process = Process(deviceState->errorState);
@@ -91,7 +92,6 @@ void QueueImpl<Api>::writeBuffer(const renderium::detail::Resource &buffer, cons
 template<typename Api>
 void QueueImpl<Api>::writeTexture(const renderium::TexelCopyTextureInfo &destination, const std::span<const std::byte> data,
     const renderium::TexelCopyBufferLayout &dataLayout, const renderium::Extent3D &size) {
-    Impl::writeTexture(destination, data, dataLayout, size);
 }
 
 template<typename Api>

@@ -11,7 +11,7 @@
 
 Engine::EngineResult Engine::create() {
     // window
-    auto windowResult = Window::create({});
+    auto windowResult = Window::create({.width = width, .height = height});
     if (!windowResult.isOk()) {
         return EngineResult::err(RequestError::UnhandledException);
     }
@@ -74,8 +74,8 @@ Engine::EngineResult Engine::create() {
         surface.getCapabilities(device);
     surface.configure({
         .device = &device,
-        .width = 10,
-        .height = 10,
+        .width = width,
+        .height = height,
         .usage = usages,
         .format = formats[0],
         .presentMode = PresentMode::Immediate

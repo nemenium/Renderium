@@ -10,6 +10,8 @@
 #include "../CommandTranslation.h"
 
 namespace rhi {
+template<typename Api>
+struct RenderAttachment;
 struct VulkanApi;
 }
 

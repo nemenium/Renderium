@@ -11,11 +11,14 @@
 #include "IBuffer.h"
 #include "Resource.h"
 #include "../track/ResourceUses.h"
+#include "vulkan/VulkanBuffer.h"
 
 namespace rhi {
 class Process;
 template<typename Api>
 class DeviceImpl;
+template<typename Api>
+class QueueImpl;
 
 template<typename Api>
 class BufferResource final : public renderium::detail::Resource {
@@ -47,6 +50,7 @@ private:
     Buffer buffer;
 
     friend class DeviceImpl<Api>;
+    friend class QueueImpl<Api>;
 };
 
 }
