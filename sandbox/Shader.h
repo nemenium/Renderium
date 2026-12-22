@@ -19,9 +19,9 @@ VertexOutput vertMain(uint vertexID : SV_VertexID)
     // Hardcoded triangle vertices
     float2 positions[3] =
     {
-        float2( 0.0,  0.5),
-        float2( 0.5, -0.5),
-        float2(-0.5, -0.5)
+        float2( 0.0,  -0.5),
+        float2( 0.5, 0.5),
+        float2(-0.5, 0.5)
     };
 
     float3 colors[3] =
