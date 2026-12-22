@@ -1,3 +1,5 @@
+[![Discord](https://img.shields.io/discord/1457377750355808401?style=for-the-badge&logo=discord&logoColor=white&label=Discord&color=5865F2)](https://discord.gg/sGFbrSjJ8D)
+
 # Renderium
 
 <img align="right" width="20%" src="Renderium_logo.png">
