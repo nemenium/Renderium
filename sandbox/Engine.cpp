@@ -109,11 +109,13 @@ Engine::EngineResult Engine::create() {
         std::move(device), std::move(shaderModule), std::move(renderPipeline), std::move(queue))));
 }
 
-void Engine::setLoopFunction(LoopFunction loop) {
+void Engine::setLoopFunction(EngineFunction loop) {
     loopFunc = std::move(loop);
 }
 
 void Engine::startLoop() {
+    if (configurationFunc) configurationFunc(*this);
+
     while (!window.shouldClose()) {
         window.pollEvents();
 
@@ -137,4 +139,8 @@ void Engine::startLoop() {
         if (!loopFunc) continue;
         loopFunc(*this);
     }
+}
+
+void Engine::setConfigurationFunction(EngineFunction configuration) {
+    configurationFunc = std::move(configuration);
 }

@@ -9,14 +9,22 @@
 
 using namespace renderium;
 
+template<typename T>
+struct Vec2 {
+    T x;
+    T y;
+};
+
 class Engine {
 public:
     using EngineResult = Result<std::unique_ptr<Engine>, RequestError>;
     static EngineResult create();
 
-    using LoopFunction = std::function<void(Engine&)>;
-    void setLoopFunction(LoopFunction loop);
+    using EngineFunction = std::function<void(Engine&)>;
+    void setLoopFunction(EngineFunction loop);
     void startLoop();
+
+    void setConfigurationFunction(EngineFunction configuration);
 
     [[nodiscard]] Window& getWindow() { return window; }
     [[nodiscard]] Instance& getInstance() { return instance; }
@@ -32,7 +40,8 @@ private:
           instance(std::move(instance)), surface(std::move(surface)), device(std::move(device)),
           shaderModule(std::move(shaderModule)), renderPipeline(std::move(renderPipeline)), queue(std::move(queue))  {}
 
-    LoopFunction loopFunc;
+    EngineFunction loopFunc;
+    EngineFunction configurationFunc;
 
     static constexpr uint32_t width = 800;
     static constexpr uint32_t height = 600;

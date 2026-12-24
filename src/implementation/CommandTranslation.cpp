@@ -13,6 +13,7 @@
 #include "vulkan/VulkanCommandBuffer.h"
 #include "vulkan/VulkanTexture.h"
 #include "SurfaceImpl.h"
+#include "../utils/Multimap.h"
 
 #include "vulkan/VulkanPipeline.h"
 
@@ -180,10 +181,11 @@ void CommandTranslation<Api>::translateRenderPass(CommandBufferImpl<Api>& comman
         return;
     }
 
-    for (const auto& [index, command] : std::views::enumerate(commands.entries)) {
+    for (uint32_t i = 0; i < commands.entries.size(); i++) {
+        auto& command = commands.entries[i];
         switch (command.first) {
             case CommandType::Draw: {
-                const auto* drawCmd = commands.template getObject<const DrawCommand>(index);
+                const auto* drawCmd = commands.template getObject<const DrawCommand>(i);
                 if (!drawCmd) {
                     process.report(TranslationError);
                     break;

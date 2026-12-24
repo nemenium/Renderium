@@ -28,7 +28,7 @@ using namespace renderium;
 
 int main() {
     int frameCount = 0;
-    const Engine::LoopFunction loop = [&] (Engine& engine) {
+    const Engine::EngineFunction loop = [&] (Engine& engine) {
         if constexpr (DEBUG) std::printf("Frame: %i\n", frameCount++);
         const auto [surfaceTexture] = engine.getSurface().getCurrentTexture();
         const auto surfaceView = surfaceTexture.createView(TextureViewDescriptor{});
@@ -77,12 +77,31 @@ int main() {
     };
 
 
+    /*
+    const Engine::EngineFunction configuration = [&] (Engine& engine) {
+        std::array vertices = {
+            Vec2{0.0f, 0.5f},
+            Vec2{-0.5f, -0.5f},
+            Vec2{0.5f, -0.5f}
+        };
+
+        const auto buffer = engine.getDevice().createBuffer({
+            .size = sizeof(vertices),
+            .usage = BufferUsages::Vertex,
+            .mappedAtCreation = false
+        });
+
+        engine.getQueue().writeBuffer(buffer, 0, std::as_bytes(std::span{vertices}));
+    };
+    */
+
+
     auto engineResult = Engine::create();
     assert(engineResult.isOk());
     auto engine = engineResult.unwrap();
     std::printf("Engine creation successful!\n");
-    engine->setLoopFunction(loop); // will crash when set
-    std::printf("Loop func set.\n");
+    engine->setLoopFunction(loop);
+    // engine->setConfigurationFunction(configuration);
     engine->startLoop();
 
     return 0;
