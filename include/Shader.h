@@ -19,6 +19,7 @@ enum class ShadingLanguage {
     SLANG
 };
 
+// Extra namespace for modular shader compilation
 namespace shader {
 
 enum class ShadingOutputLanguage {

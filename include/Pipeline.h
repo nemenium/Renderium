@@ -23,14 +23,10 @@ class IRenderPipeline;
 namespace renderium {
 enum class RequestError;
 
-// for descriptors, IMPLEMENT
-
-struct PipelineLayoutDescriptor {
-
-};
-
-class PipelineLayout {
-
+enum class ShaderStages : uint8_t {
+    Vertex = 1,
+    Fragment = 1 << 1,
+    Compute = 1 << 2
 };
 
 struct RenderPipelineDescriptor {

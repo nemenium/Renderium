@@ -114,6 +114,7 @@ add_library(Renderium SHARED
         src/track/DependencyTracker.cpp
         src/track/DependencyTracker.h
         src/resource/ResourceType.h
+        include/BindGroup.h
 )
 
 target_include_directories( Renderium PUBLIC

@@ -7,6 +7,8 @@
 #include <utility>
 
 #include "Queue.h"
+#include "Texture.h"
+#include "Sampler.h"
 #include "Shader.h"
 #include "Error.h"
 #include "resource/ResourceManager.h"
@@ -35,6 +37,10 @@ Buffer Device::createBuffer(const BufferDescriptor &descriptor) const {
 
 Texture Device::createTexture(const TextureDescriptor &descriptor) const {
     return Texture(impl->createTexture(descriptor));
+}
+
+Sampler Device::createSampler(const SamplerDescriptor &descriptor) const {
+    return Sampler(impl->createSampler(descriptor));
 }
 
 Queue Device::queue() const {

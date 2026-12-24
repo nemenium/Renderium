@@ -12,9 +12,7 @@
 #include "CommandEncoder.h"
 #include "Pipeline.h"
 #include "Queue.h"
-#include "Result.h"
 #include "Shader.h"
-#include "Texture.h"
 #include "Error.h"
 
 namespace rhi {
@@ -27,6 +25,14 @@ class SurfaceImpl;
 }
 
 namespace renderium {
+namespace detail {
+class TextureResource;
+}
+
+struct TextureDescriptor;
+class Texture;
+struct SamplerDescriptor;
+class Sampler;
 class CommandEncoder;
 
 struct PipelineLayoutDescriptor;
@@ -58,6 +64,7 @@ public:
 
     [[nodiscard]] Buffer createBuffer(const BufferDescriptor& descriptor) const;
     [[nodiscard]] Texture createTexture(const TextureDescriptor& descriptor) const;
+    [[nodiscard]] Sampler createSampler(const SamplerDescriptor& descriptor) const;
 
     [[nodiscard]] ShaderModule createShaderModule(const ShaderModuleDescriptor& descriptor) const;
     // PipelineLayout createPipelineLayout(const PipelineLayoutDescriptor& descriptor);
@@ -73,6 +80,7 @@ private:
 
         using SharedResource = std::shared_ptr<detail::Resource>;
         using SharedTextureResource = std::shared_ptr<detail::TextureResource>;
+        using SharedSamplerResource = std::shared_ptr<detail::Resource>;
 
         virtual std::shared_ptr<Queue::Impl> queue() = 0;
 
@@ -81,6 +89,7 @@ private:
 
         virtual SharedResource createBuffer(const BufferDescriptor& descriptor) = 0;
         virtual SharedTextureResource createTexture(const TextureDescriptor& descriptor) = 0;
+        virtual SharedSamplerResource createSampler(const SamplerDescriptor& descriptor) = 0;
 
         virtual shader::CompiledShader compileShader(const std::string& code) = 0;
         virtual SharedResource createRenderPipeline(const RenderPipelineDescriptor& descriptor) = 0;

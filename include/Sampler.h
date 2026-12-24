@@ -3,35 +3,57 @@
 //
 
 #pragma once
+#include <memory>
 
 namespace renderium {
 
-enum class SamplerFilter {
-    Point,
-    Linear,
-    Anisotropic
-};
-
-enum class SamplerWrap {
+enum class AddressMode {
+    ClampToEdge,
     Repeat,
-    Clamp,
-    Mirror,
-    Border
+    MirrorRepeat
 };
 
-struct SamplerState {
-    SamplerFilter samplerFilter = SamplerFilter::Anisotropic;
-    SamplerWrap samplerWrap = SamplerWrap::Repeat;
-    bool operator==(const SamplerState& other) const {
-        return other.samplerFilter == samplerFilter && other.samplerWrap == samplerWrap;
-    }
+enum class FilterMode {
+    Nearest, // MINECRAFT
+    Linear
+};
+
+enum class CompareFunction {
+    Never,
+    Less,
+    Equal,
+    LessEqual,
+    Greater,
+    NotEqual,
+    GreaterEqual,
+    Always
+};
+
+enum class MipmapFilterMode {
+    Nearest,
+    Linear
+};
+
+struct SamplerDescriptor {
+    AddressMode addressModeU = AddressMode::ClampToEdge;
+    AddressMode addressModeV = AddressMode::ClampToEdge;
+    AddressMode addressModeW = AddressMode::ClampToEdge;
+    FilterMode magFilter = FilterMode::Nearest;
+    FilterMode minFilter = FilterMode::Nearest;
+    MipmapFilterMode mipmapFilter = MipmapFilterMode::Nearest;
+    float lodMinClamp = 0;
+    float lodMaxClamp = 32;
+    CompareFunction compare;
+    uint16_t maxAnisotropy = 1;
 };
 
 class Sampler {
 public:
-    SamplerState getSamplerState() const { return samplerState; }
-protected:
-    SamplerState samplerState;
+private:
+    explicit Sampler(std::shared_ptr<detail::Resource> resource) : resource(std::move(resource)) {}
+    std::shared_ptr<detail::Resource> resource;
+
+    friend class Device;
 };
 
 }

@@ -76,8 +76,6 @@ int main() {
         if constexpr (DEBUG) std::printf("Presentation successful!");
     };
 
-
-    /*
     const Engine::EngineFunction configuration = [&] (Engine& engine) {
         std::array vertices = {
             Vec2{0.0f, 0.5f},
@@ -90,10 +88,11 @@ int main() {
             .usage = BufferUsages::Vertex,
             .mappedAtCreation = false
         });
+        std::println("Created vertex buffer!");
 
         engine.getQueue().writeBuffer(buffer, 0, std::as_bytes(std::span{vertices}));
+        std::println("Transferred vertex data to buffer!");
     };
-    */
 
 
     auto engineResult = Engine::create();
@@ -101,7 +100,7 @@ int main() {
     auto engine = engineResult.unwrap();
     std::printf("Engine creation successful!\n");
     engine->setLoopFunction(loop);
-    // engine->setConfigurationFunction(configuration);
+    engine->setConfigurationFunction(configuration);
     engine->startLoop();
 
     return 0;
